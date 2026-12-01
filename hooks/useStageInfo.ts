@@ -2,23 +2,23 @@
 
 import { useReadContracts } from "wagmi";
 
-import { FACTORY_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 import type { StageInfo } from "@/types/contract";
 
 /**
  * Reads the pool's live stage-controller state: the current stage (1 healthiest -
  * 4 floor), how many rounds of full-price runway the free reserve covers, and the
- * per-stage lever settings (weeklyPct, pointCeiling, renewalScoreMask) currently in
+ * per-stage lever settings (sdxPerMille, pointCeiling, renewalScoreMask) currently in
  * force. See DataStorage.sol's stage/stageParams/_updateStage for the source of truth.
  */
 export function useStageInfo() {
   const { data, isLoading, isError, refetch } = useReadContracts({
     contracts: [
-      { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "stage" },
-      { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "lastCoverage" },
-      { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "goodStreak" },
-      { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "currentStageParams" },
+      { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "stage" },
+      { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "lastCoverage" },
+      { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "goodStreak" },
+      { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "currentStageParams" },
     ],
     query: { refetchInterval: 30_000 },
   });
@@ -35,7 +35,7 @@ export function useStageInfo() {
       ? {
           stage,
           lastCoverage,
-          weeklyPct: stageParams[0],
+          sdxPerMille: stageParams[0],
           pointCeiling: stageParams[1],
           renewalScoreMask: stageParams[2],
           goodStreak: goodStreak ?? 0,

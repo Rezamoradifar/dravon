@@ -3,20 +3,23 @@
 import { useAccount, useReadContract } from "wagmi";
 import type { Address } from "viem";
 
+import { factoryAbi } from "@/contracts/factoryAbi";
 import { weeklyWindowAbi } from "@/contracts/weeklyWindowAbi";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { useLatestWeeklyWindow } from "@/hooks/useLatestWeeklyWindow";
 import type { UserWeekInfo, WeekBulkInfo } from "@/types/contract";
 
-/**
- * The current week's $500-to-$500 matching pool: how much it holds, how many
- * points/earners it has so far, and one participant's progress toward their next
- * matched-volume milestone. Defaults to the connected wallet; pass `userAddr` to
- * look up someone else (e.g. the User page's wallet-search view).
- */
 export function useWeeklyWindowInfo(userAddr?: Address) {
-  const { address: windowAddress } = useLatestWeeklyWindow();
+  const { address: windowAddress, isLoading: isWindowLoading, isError: isWindowError } = useLatestWeeklyWindow();
   const { address: connectedAddress } = useAccount();
   const userAddress = userAddr ?? connectedAddress;
+  const { data: matchUnit } = useReadContract({
+    address: FACTORY_ADDRESS,
+    abi: factoryAbi,
+    chainId: CHAIN_ID,
+    functionName: "WEEK_MATCH_UNIT",
+    query: { staleTime: Infinity },
+  });
 
   const {
     data: bulkData,
@@ -24,10 +27,11 @@ export function useWeeklyWindowInfo(userAddr?: Address) {
     isError: isBulkError,
     refetch: refetchBulk,
   } = useReadContract({
+    chainId: CHAIN_ID,
     address: windowAddress,
     abi: weeklyWindowAbi,
     functionName: "getWeekBulkInfo",
-    query: { refetchInterval: 20_000 },
+    query: { enabled: Boolean(windowAddress), refetchInterval: 20_000 },
   });
 
   const {
@@ -35,11 +39,12 @@ export function useWeeklyWindowInfo(userAddr?: Address) {
     isLoading: isUserLoading,
     refetch: refetchUser,
   } = useReadContract({
+    chainId: CHAIN_ID,
     address: windowAddress,
     abi: weeklyWindowAbi,
     functionName: "getUserWeekInfo",
     args: userAddress ? [userAddress] : undefined,
-    query: { enabled: Boolean(userAddress), refetchInterval: 20_000 },
+    query: { enabled: Boolean(windowAddress && userAddress), refetchInterval: 20_000 },
   });
 
   const week: WeekBulkInfo | undefined = bulkData
@@ -67,11 +72,12 @@ export function useWeeklyWindowInfo(userAddr?: Address) {
   return {
     week,
     user,
-    isLoading: isBulkLoading || isUserLoading,
-    isError: isBulkError,
+    matchUsd: matchUnit ? Number(matchUnit) * 10 : undefined,
+    isLoading: isWindowLoading || isBulkLoading || isUserLoading,
+    isError: isWindowError || isBulkError,
     refetch: () => {
-      refetchBulk();
-      refetchUser();
+      if (windowAddress) void refetchBulk();
+      if (windowAddress && userAddress) void refetchUser();
     },
   };
 }

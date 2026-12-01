@@ -12,12 +12,15 @@ export function AddressPill({
   address,
   className,
   chars = 4,
+  chainId: targetChainId,
 }: {
   address?: string;
   className?: string;
   chars?: number;
+  chainId?: number;
 }) {
-  const chainId = useChainId();
+  const walletChainId = useChainId();
+  const chainId = targetChainId ?? walletChainId;
   const chains = useChains();
   const chain = chains.find((c) => c.id === chainId);
   const href = address ? explorerAddressLink(chainId, chain?.blockExplorers?.default.url, address) : "";

@@ -15,9 +15,7 @@ import { PaymentMethodPanel } from "@/components/registration/payment-method-pan
 import { RegistrationStepper, type RegistrationStep } from "@/components/registration/registration-stepper";
 import { useContractWrite } from "@/hooks/useContractWrite";
 import { useBestReferral } from "@/hooks/useBestReferral";
-import { useDashboardData } from "@/hooks/useDashboardData";
 import { useTokenPayment } from "@/hooks/useTokenPayment";
-import { useLatestRoundWindow } from "@/hooks/useLatestRoundWindow";
 import { tierCostUsd } from "@/lib/packages";
 import { PRIMARY_CHAIN_ID } from "@/lib/wagmi";
 import { useTranslation } from "@/contexts/language-context";
@@ -31,15 +29,13 @@ export function RegisterForm({
 }) {
   const { address } = useAccount();
   const chainId = useChainId();
-  const { data: balance } = useBalance({ address });
-  const { stableToken } = useDashboardData();
-  const { address: windowAddress } = useLatestRoundWindow();
+  const { data: balance } = useBalance({ address, chainId: PRIMARY_CHAIN_ID });
   const { t } = useTranslation();
   const [direct, setDirect] = React.useState(initialDirect ?? "");
   const [referral, setReferral] = React.useState("");
 
   const costUsd = entrance ? tierCostUsd(entrance) : undefined;
-  const payment = useTokenPayment(costUsd, stableToken, windowAddress, balance?.value);
+  const payment = useTokenPayment(costUsd, balance?.value);
 
   const {
     execute,

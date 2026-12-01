@@ -2,17 +2,17 @@
 
 import { useReadContract } from "wagmi";
 
-import { FACTORY_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 
 /**
  * factory.roundCounter() - how many rounds of history the current contract has.
  * The window's history views compute `roundCounter - roundsAgo` and revert on
- * underflow, so every roundsAgo we send must be clamped to this value. v7.4
- * restarted at round 0 on 28 Sep 2026; older rounds live only on v7.1.
+ * underflow, so every roundsAgo we send must be clamped to this value. The V8 factory supplies the supported range.
  */
 export function useRoundCounter() {
   const { data, isLoading } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "roundCounter",

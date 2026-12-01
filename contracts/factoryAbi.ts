@@ -127,7 +127,7 @@ export const factoryAbi = [
     inputs: [{ internalType: "uint8", name: "s", type: "uint8" }],
     name: "stageParams",
     outputs: [
-      { internalType: "uint8", name: "weeklyPct", type: "uint8" },
+      { internalType: "uint8", name: "sdxPerMille", type: "uint8" },
       { internalType: "uint16", name: "pointCeiling", type: "uint16" },
       { internalType: "uint8", name: "renewalScoreMask", type: "uint8" },
     ],
@@ -138,7 +138,7 @@ export const factoryAbi = [
     inputs: [],
     name: "currentStageParams",
     outputs: [
-      { internalType: "uint8", name: "weeklyPct", type: "uint8" },
+      { internalType: "uint8", name: "sdxPerMille", type: "uint8" },
       { internalType: "uint16", name: "pointCeiling", type: "uint16" },
       { internalType: "uint8", name: "renewalScoreMask", type: "uint8" },
     ],
@@ -186,10 +186,14 @@ export const factoryAbi = [
     type: "function",
   },
   {
-    inputs: [{ internalType: "uint256", name: "round", type: "uint256" }],
+    inputs: [
+      { internalType: "uint256", name: "round", type: "uint256" },
+    ],
     name: "weekOf",
-    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
-    stateMutability: "pure",
+    outputs: [
+      { internalType: "uint256", name: "", type: "uint256" },
+    ],
+    stateMutability: "view",
     type: "function",
   },
   {
@@ -265,6 +269,15 @@ export const factoryAbi = [
     inputs: [{ internalType: "uint48", name: "", type: "uint48" }],
     name: "_userTopupsSinceFlash",
     outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
+    type: "function",
+  },
+  {
+    inputs: [],
+    name: "getLatestWindow",
+    outputs: [
+      { internalType: "address", name: "", type: "address" },
+    ],
     stateMutability: "view",
     type: "function",
   },

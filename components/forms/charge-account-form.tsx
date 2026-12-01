@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button";
 import { TxProgress } from "@/components/shared/tx-progress";
 import { PaymentMethodPanel } from "@/components/registration/payment-method-panel";
 import { useContractWrite } from "@/hooks/useContractWrite";
-import { useDashboardData } from "@/hooks/useDashboardData";
 import { useTokenPayment } from "@/hooks/useTokenPayment";
-import { useLatestRoundWindow } from "@/hooks/useLatestRoundWindow";
+import { PRIMARY_CHAIN_ID } from "@/lib/wagmi";
 import { tierCostUsd } from "@/lib/packages";
 import { useTranslation } from "@/contexts/language-context";
 
@@ -22,13 +21,11 @@ export function ChargeAccountForm({
   isDebtPayoff?: boolean;
 }) {
   const { address } = useAccount();
-  const { data: balance } = useBalance({ address });
-  const { stableToken } = useDashboardData();
-  const { address: windowAddress } = useLatestRoundWindow();
+  const { data: balance } = useBalance({ address, chainId: PRIMARY_CHAIN_ID });
   const { t } = useTranslation();
 
   const costUsd = entrance ? tierCostUsd(entrance) : undefined;
-  const payment = useTokenPayment(costUsd, stableToken, windowAddress, balance?.value);
+  const payment = useTokenPayment(costUsd, balance?.value);
 
   const {
     execute,

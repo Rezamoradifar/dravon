@@ -18,7 +18,7 @@ export interface StageInfo {
   /** Rounds of full-price ($3/point) runway the free reserve could cover, in hundredths. */
   lastCoverage: bigint;
   /** Percent of a top-up's enterUSD routed to the weekly window at this stage. */
-  weeklyPct: number;
+  sdxPerMille: number;
   /** Upper bound on points-per-round on top of the worth-tier cap. */
   pointCeiling: number;
   /**
@@ -50,7 +50,7 @@ export interface UserWeekInfo {
 
 export interface UserBulkInfo {
   roundPoints: string;
-  roundEnter: string;
+  unmatchedVolume: string;
   worth: string;
   users: string;
   dirEarned: string;

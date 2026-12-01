@@ -10,7 +10,7 @@ import { useWeeklyWindowInfo } from "@/hooks/useWeeklyWindowInfo";
 import { useWeekProgress } from "@/hooks/useWeekProgress";
 import { useTranslation } from "@/contexts/language-context";
 
-const WEEK_MATCH_UNIT_USD = 500;
+import { weeklyProgressPercent } from "@/lib/weekly-progress";
 
 function fmtUsd(value: bigint | undefined, decimals = 0): string {
   if (value === undefined) return "-";
@@ -21,8 +21,8 @@ function fmtUsd(value: bigint | undefined, decimals = 0): string {
 
 export function WeeklyWindowCard({ address }: { address?: Address } = {}) {
   const { t } = useTranslation();
-  const { week, user, isLoading } = useWeeklyWindowInfo(address);
-  const { progress } = useWeekProgress(address, week?.week);
+  const { week, user, matchUsd, isLoading } = useWeeklyWindowInfo(address);
+  const { progress, cap } = useWeekProgress(address, week?.week);
 
   if (isLoading && !week) {
     return (
@@ -39,10 +39,7 @@ export function WeeklyWindowCard({ address }: { address?: Address } = {}) {
 
   if (!week) return null;
 
-  // matched is in $10-units (leg-worth scale); *10 converts to real USD.
-  const matchedUsd = user ? Number(user.matched) * 10 : 0;
-  const progressPct = ((matchedUsd % WEEK_MATCH_UNIT_USD) / WEEK_MATCH_UNIT_USD) * 100;
-  const milestonesHit = user ? Math.floor(matchedUsd / WEEK_MATCH_UNIT_USD) : 0;
+  const progressPct = weeklyProgressPercent(progress?.matchedUsd ?? 0, user?.raw ?? 0n, cap, matchUsd);
 
   return (
     <Card className="card-glow relative overflow-hidden">
@@ -97,10 +94,15 @@ export function WeeklyWindowCard({ address }: { address?: Address } = {}) {
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{t("weeklyWindow.yourProgress")}</span>
               <span className="font-medium text-foreground">
-                {t("weeklyWindow.milestonesHit", { count: String(milestonesHit) })}
+                {t("weeklyWindow.rawPoints", {
+                    count: user.raw.toString(),
+                    cap: cap === undefined ? "—" : String(cap),
+                  })}
               </span>
             </div>
-            <Progress value={progressPct} />
+            {cap === 0
+                ? <p className="text-xs text-muted-foreground">{t("weeklyWindow.debtPaused")}</p>
+                : <Progress value={progressPct} />}
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">
                 {t("weeklyWindow.credited", { credited: user.credited.toString() })}

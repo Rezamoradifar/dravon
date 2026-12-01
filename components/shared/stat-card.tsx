@@ -42,7 +42,7 @@ export function StatCard({
               <p className="mt-1 truncate text-xl font-semibold">{value}</p>
             )}
             {hint && !loading && (
-              <p className="mt-1 truncate text-xs text-muted-foreground">{hint}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
             )}
           </div>
           {Icon && (

@@ -5,6 +5,7 @@ import type { Address } from "viem";
 
 import { roundWindowAbi } from "@/contracts/roundWindowAbi";
 import { useDashboardData } from "@/hooks/useDashboardData";
+import { CHAIN_ID } from "@/contracts/addresses";
 import { useLatestRoundWindow } from "@/hooks/useLatestRoundWindow";
 import { useRoundCounter } from "@/hooks/useRoundCounter";
 
@@ -29,11 +30,12 @@ export function useRoundsHistory(maxRounds = 8) {
   const { data, isLoading } = useReadContracts({
     contracts: roundsAgoList.map((roundsAgo) => ({
       address: windowAddress,
+      chainId: CHAIN_ID,
       abi: roundWindowAbi,
       functionName: "getMainBulkInfo",
       args: [BigInt(roundsAgo)],
     })),
-    query: { enabled: available > 0, refetchInterval: 30_000 },
+    query: { enabled: Boolean(windowAddress) && available > 0, refetchInterval: 30_000 },
   });
 
   const points: RoundHistoryPoint[] = (data ?? [])

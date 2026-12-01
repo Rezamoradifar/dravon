@@ -7,7 +7,6 @@ import { NetworkBanner } from "@/components/shared/network-banner";
 import { ConnectWalletGuard } from "@/components/shared/connect-wallet-guard";
 import { Card, CardContent } from "@/components/ui/card";
 import { MatchingBonusForm } from "@/components/admin/matching-bonus-form";
-import { InitRoundForm } from "@/components/admin/init-round-form";
 import { NetworkGrowthChart } from "@/components/dashboard/network-growth-chart";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { UserLookupPanel } from "@/components/admin/user-lookup-panel";
@@ -32,7 +31,6 @@ export default function AdminPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <MatchingBonusForm />
-              <InitRoundForm />
             </div>
             <NetworkGrowthChart />
             <UserLookupPanel />

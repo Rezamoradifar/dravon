@@ -35,6 +35,7 @@ import { NetworkCanvas } from "@/components/landing/network-canvas";
 import { useMainBulkInfo } from "@/hooks/useMainBulkInfo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useTranslation } from "@/contexts/language-context";
+import { SYNDX_SITE_URL } from "@/lib/syndx";
 import { getLocalizedHelpFaq } from "@/lib/help-content";
 import { FACTORY_ADDRESS } from "@/contracts/addresses";
 
@@ -117,6 +118,7 @@ const STEPS = [
 const NAV_ITEMS = [
   { key: "howItWorks", href: "#how-it-works" },
   { key: "features", href: "#features" },
+  { key: "token", href: "#token" },
   { key: "games", href: "#games" },
   { key: "faq", href: "#faq" },
 ] as const;
@@ -129,6 +131,7 @@ const FOOTER_COLUMNS = [
       { key: "register", href: "/register" },
       { key: "genealogy", href: "/genealogy" },
       { key: "weeklyFund", href: "/weekly" },
+      { key: "sdx", href: "/sdx" },
       { key: "pulse", href: "/pulse" },
     ],
   },
@@ -245,6 +248,10 @@ export default function LandingPage() {
               <Button asChild size="lg" variant="outline" className="min-h-12 rounded-xl border-[#e5c587]/30 bg-white/5 px-7 text-[#f4e7c9] hover:border-[#e5c587]/60 hover:bg-white/10 hover:text-white">
                 <Link href="/register">{t("landing.ctaSecondary")}</Link>
               </Button>
+              <a href="#token" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#f5d894] hover:underline">
+                <Coins className="h-4 w-4" aria-hidden="true" />
+                {t("landing.sdxSection.heroLink")}
+              </a>
             </motion.div>
             <motion.div
               initial={{ opacity: 0 }}
@@ -287,6 +294,29 @@ export default function LandingPage() {
             <div className="premium-orb-label premium-orb-label-top">DECENTRALIZED WEB3</div>
             <div className="premium-orb-label premium-orb-label-bottom">BNB SMART CHAIN</div>
           </motion.div>
+        </div>
+      </section>
+
+      <section id="token" aria-labelledby="token-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12 md:px-8 md:py-16">
+        <div className="premium-feature-card grid gap-6 rounded-2xl p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div className="min-w-0">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <Coins className="h-4 w-4" aria-hidden="true" />
+              BNB Smart Chain
+            </div>
+            <h2 id="token-title" className="text-2xl font-bold tracking-tight md:text-3xl">{t("sdx.title")}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
+              {t("landing.sdxSection.description")}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <a href={SYNDX_SITE_URL}>{t("sdx.website")}</a>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/sdx">{t("landing.sdxSection.panel")}</Link>
+            </Button>
+          </div>
         </div>
       </section>
 

@@ -13,7 +13,7 @@ const EXTRA_EN: AssistantEntry[] = [
   {
     question: "What are the pool health stages?",
     answer:
-      "The contract measures pool health every round and sits in one of 4 stages: 1 Normal (15% weekly cut, 300 point ceiling), 2 Trim (10%, 200), 3 Conserve (5%, 150), 4 Floor (0%, 100). Better stages pay more generously; worse stages tighten to protect the pool. It's read from factory.stage() for right now, or window.stage() / getMainBulkInfo's stage_ for a specific past round.",
+      "The factory reports the current stage. Stages 1 to 4 route 15%, 10%, 5%, or 2.5% of the base top-up amount to the SDX reserve. The respective round point ceilings are 300, 200, 150, and 100.",
   },
   {
     question: "What is FlashRequired?",
@@ -21,14 +21,14 @@ const EXTRA_EN: AssistantEntry[] = [
       "At stages 1-3, you get 2 top-ups between flashes (earning your balance down to zero). After that, chargeAccount reverts with FlashRequired until you flash. It's temporary and self-clearing - not the same as MaxReached, which means your balance is capped, not that you need to earn more first. Stage 4 has no such limit.",
   },
   {
-    question: "What is the weekly $500 window?",
+    question: "What is the weekly $250 match?",
     answer:
-      "A separate pool funded by 15% of every registration plus 0-15% of every top-up (stage-dependent). If your left leg AND right leg each reach $500 of volume within one week, you earn 1 weekly point (no cap - $1000/$1000 earns 2, etc). The whole subtree counts, and the smaller leg is what matters. Of every 4 points earned, 3 are paid; the 4th returns to the round pool.",
+      "The weekly pool receives 15% of the base amount of every registration. Each $250 matched on both legs earns one raw point, up to 8 for a $110 account, 1 for a $55 account, and 0 while an installment is owed. Three of every four raw points are eligible for payout across weeks.",
   },
   {
     question: "What is the direct referral bonus percentage?",
     answer:
-      "15% of the entry's accounted value, paid immediately to your direct sponsor. On a $110 entry that's $15. (An earlier version of the contract paid 30% - that changed with the v2 upgrade; the other 15% now funds the weekly window instead.)",
+      "A full $15 bonus on a $110 registration pays $10 in USDT and $5 worth of SDX. The full value counts toward the referrer’s earnings cap.",
   },
   {
     question: "Why does the pool never fully run out?",
@@ -50,7 +50,7 @@ const EXTRA_FA: AssistantEntry[] = [
   {
     question: "مراحل سلامت استخر چیه؟",
     answer:
-      "قرارداد هر راند سلامت استخر رو می‌سنجه و یکی از ۴ مرحله رو فعال می‌کنه: ۱ عادی (سهم هفتگی ۱۵٪، سقف امتیاز ۳۰۰)، ۲ کاهشی (۱۰٪، ۲۰۰)، ۳ احتیاط (۵٪، ۱۵۰)، ۴ کف (۰٪، ۱۰۰). مرحله‌ی بهتر یعنی پرداخت سخاوتمندانه‌تر. مرحله‌ی همین‌الان از factory.stage() خونده می‌شه؛ مرحله‌ی یک راند خاص از window.stage() یا stage_ تو getMainBulkInfo.",
+      "قرارداد اصلی مرحلهٔ فعلی را اعلام می‌کند. در مرحله‌های ۱ تا ۴، سهم ذخیرهٔ SDX از مبلغ پایهٔ شارژ به‌ترتیب ۱۵٪، ۱۰٪، ۵٪ و ۲٫۵٪ است. سقف امتیاز دوره به‌ترتیب ۳۰۰، ۲۰۰، ۱۵۰ و ۱۰۰ است.",
   },
   {
     question: "خطای نیاز به فلش یعنی چی؟",
@@ -58,14 +58,14 @@ const EXTRA_FA: AssistantEntry[] = [
       "تو مراحل ۱ تا ۳، بین دو فلش (خالی‌شدن کامل موجودی) فقط ۲ بار می‌تونی شارژ حساب کنی. بعدش تا فلش نکنی، شارژ حساب با خطای «نیاز به فلش» برمی‌گرده. این موقتیه و خودش برطرف می‌شه - با «سقف رسیده» (MaxReached) فرق داره؛ اون یعنی موجودیت پره. مرحله‌ی ۴ این محدودیت رو نداره.",
   },
   {
-    question: "استخر هفتگی ۵۰۰ دلاری چیه؟",
+    question: "استخر هفتگی ۲۵۰ دلاری چیه؟",
     answer:
-      "یه استخر جدا که از ۱۵٪ ثابت هر ثبت‌نام + بین ۰ تا ۱۵٪ هر شارژ حساب (بسته به مرحله) تأمین می‌شه. اگه پای چپ و راست زیرمجموعه‌ت هرکدوم تو یک هفته به ۵۰۰ دلار برسن، ۱ امتیاز هفتگی می‌گیری (بدون سقف). از هر ۴ امتیاز، ۳ تاش پرداخت می‌شه.",
+      "۱۵٪ از مبلغ پایهٔ هر ثبت‌نام به استخر هفتگی می‌رود. هر ۲۵۰ دلار حجم تطبیق‌یافته در هر دو پا یک امتیاز خام دارد. سقف برای حساب ۱۱۰ دلاری ۸، برای حساب ۵۵ دلاری ۱ و تا زمان تسویهٔ قسط صفر است. از هر چهار امتیاز خام، سه امتیاز طبق چرخهٔ بین هفته‌ها مشمول پرداخت است.",
   },
   {
     question: "درصد پاداش مستقیم چقدره؟",
     answer:
-      "۱۵٪ از مبلغ حساب‌شده‌ی هر ثبت‌نام، بلافاصله به اسپانسر مستقیم واریز می‌شه. رو یه ثبت‌نام $۱۱۰، یعنی $۱۵. (نسخه‌ی قبلی قرارداد ۳۰٪ می‌داد - با آپدیت نسخه‌ی ۲ عوض شد؛ ۱۵٪ دیگه صرف استخر هفتگی می‌شه.)",
+      "پاداش کامل ثبت‌نام ۱۱۰ دلاری شامل ۱۰ تتر و معادل ۵ تتر SDX است. کل ارزش پاداش در سقف درآمد معرف حساب می‌شود.",
   },
   {
     question: "چرا استخر هیچ‌وقت کامل خالی نمی‌شه؟",

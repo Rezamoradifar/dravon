@@ -3,7 +3,7 @@
 import { useReadContract } from "wagmi";
 import type { Address } from "viem";
 
-import { FACTORY_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 import { parseContractError } from "@/lib/errors";
 
@@ -11,6 +11,7 @@ import { parseContractError } from "@/lib/errors";
 // no longer needs an open round window, so this reads the factory directly.
 export function useUserTree(addr: Address | undefined, len: number) {
   const { data, isLoading, isFetching, isError, error, refetch } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "getUserTree",

@@ -19,6 +19,7 @@ import {
   Gamepad2,
   Radio,
   Coins,
+  CircleDollarSign,
   Gift,
   BookOpen,
 } from "lucide-react";
@@ -42,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
       { href: "/pulse", labelKey: "nav.pulse", icon: Radio },
       { href: "/weekly", labelKey: "nav.weeklyFund", icon: Coins },
+      { href: "/sdx", labelKey: "nav.sdx", icon: CircleDollarSign },
       { href: "/statistics", labelKey: "nav.statistics", icon: BarChart3 },
     ],
   },

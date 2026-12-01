@@ -26,10 +26,10 @@ export function UserDashboardCards({ address }: { address?: Address }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard index={0} label={t("userPage.roundPoints")} icon={Gem} value={formatContractNumericString(info.roundPoints)} />
-      <StatCard index={1} label={t("userPage.totalEnter")} icon={Wallet2} value={formatContractNumericString(info.roundEnter)} />
+      <StatCard index={1} label={t("userPage.unmatchedVolume")} icon={Wallet2} value={formatContractNumericString(info.unmatchedVolume)} />
       <StatCard index={2} label={t("userPage.worth")} icon={Layers} value={formatContractNumericString(info.worth)} />
       <StatCard index={3} label={t("userPage.users")} icon={Users} value={formatContractNumericString(info.users)} />
-      <StatCard index={4} label={t("userPage.directEarned")} icon={ArrowUpRight} value={formatContractNumericString(info.dirEarned)} />
+      <StatCard index={4} label={t("userPage.directEarned")} hint={t("userPage.directSplit")} icon={ArrowUpRight} value={formatContractNumericString(info.dirEarned)} />
       <StatCard index={5} label={t("userPage.binaryEarned")} icon={GitMerge} value={formatContractNumericString(info.binaryEarned)} />
       <StatCard index={6} label={t("userPage.earnable")} icon={Sparkles} value={formatContractNumericString(info.earnable)} />
       <StatCard index={7} label={t("userPage.insuranceStatus")} icon={ShieldCheck} value={info.insuranceStatus} />

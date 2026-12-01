@@ -38,7 +38,7 @@ export function useNetworkActivityFeed() {
   const enabled = Boolean(BSCSCAN_API_KEY && PRIMARY_CHAIN_ID === bsc.id);
 
   React.useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !windowAddress) {
       setEntries([]);
       return;
     }

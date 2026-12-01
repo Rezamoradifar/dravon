@@ -32,9 +32,9 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "weekly-fund",
-    name: "Weekly $500 Fund",
+    name: "Weekly $250 Fund",
     status: "Live",
-    tagline: "Match $500 on both legs, earn a weekly point",
+    tagline: "Match $250 on both legs to earn your first raw weekly point",
     description:
       "A separate pool funded by every registration and top-up. General standing and your own left/right leg progress, both on one page.",
     features: ["General + personal view", "Live left/right leg volume", "Credited points", "Amount owed"],
@@ -242,9 +242,9 @@ export const PRODUCTS_FA: Record<string, LocalizedProductFields> = {
     features: ["کنترل‌کننده‌ی ۴ مرحله‌ای", "نمایش زنده‌ی پوشش استخر", "شرایط پرداخت هر مرحله", "تاریخچه‌ی ارتقا/افت مرحله"],
   },
   "weekly-fund": {
-    name: "صندوق هفتگی $۵۰۰",
+    name: "صندوق هفتگی ۲۵۰ دلاری",
     statusLabel: "فعال",
-    tagline: "با تطبیق $۵۰۰ در هر دو پا، امتیاز هفتگی بگیرید",
+    tagline: "با تطبیق ۲۵۰ دلار در هر دو پا، اولین امتیاز خام هفتگی را بگیرید",
     description:
       "یک استخر جداگانه که از هر ثبت‌نام و شارژ حساب تأمین می‌شود. وضعیت عمومی و پیشرفت شخصی پای چپ/راست خودتان، هر دو در یک صفحه.",
     features: ["نمای عمومی + شخصی", "حجم زنده‌ی پای چپ/راست", "امتیاز اعتباری", "مبلغ دریافتی"],

@@ -86,8 +86,8 @@ export function StageIndicator() {
 
         <div className="grid grid-cols-3 gap-3 border-t border-border/60 pt-4 text-center">
           <div>
-            <div className="text-lg font-bold">{info.weeklyPct}%</div>
-            <div className="text-[11px] text-muted-foreground">{t("stageIndicator.weeklyPct")}</div>
+            <div className="text-lg font-bold">{info.sdxPerMille / 10}%</div>
+            <div className="text-[11px] text-muted-foreground">{t("stageIndicator.sdxPerMille")}</div>
           </div>
           <div>
             <div className="text-lg font-bold">{info.pointCeiling}</div>
@@ -101,7 +101,7 @@ export function StageIndicator() {
 
         {stage > 1 && (
           <p className="text-[11px] text-muted-foreground">
-            {t("stageIndicator.goodStreak", { streak: String(info.goodStreak), needed: "2" })}
+            {t("stageIndicator.goodStreak", { streak: String(info.goodStreak), needed: "4" })}
           </p>
         )}
       </CardContent>

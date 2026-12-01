@@ -14,7 +14,7 @@ import { useWeekProgress } from "@/hooks/useWeekProgress";
 import { useWalletView } from "@/context/wallet-view-context";
 import { useTranslation } from "@/contexts/language-context";
 
-const WEEK_MATCH_UNIT_USD = 500;
+import { weeklyProgressPercent } from "@/lib/weekly-progress";
 
 function fmtUsd(value: bigint | undefined, decimals = 0): string {
   if (value === undefined) return "-";
@@ -24,12 +24,10 @@ function fmtUsd(value: bigint | undefined, decimals = 0): string {
 export default function WeeklyFundPage() {
   const { t } = useTranslation();
   const { searchedAddress, setSearchedAddress, viewedAddress } = useWalletView();
-  const { week, user, isLoading } = useWeeklyWindowInfo(viewedAddress);
-  const { progress } = useWeekProgress(viewedAddress, week?.week);
+  const { week, user, matchUsd, isLoading } = useWeeklyWindowInfo(viewedAddress);
+  const { progress, cap } = useWeekProgress(viewedAddress, week?.week);
 
-  const matchedUsd = user ? Number(user.matched) * 10 : 0;
-  const progressPct = ((matchedUsd % WEEK_MATCH_UNIT_USD) / WEEK_MATCH_UNIT_USD) * 100;
-  const milestonesHit = user ? Math.floor(matchedUsd / WEEK_MATCH_UNIT_USD) : 0;
+  const progressPct = weeklyProgressPercent(progress?.matchedUsd ?? 0, user?.raw ?? 0n, cap, matchUsd);
 
   return (
     <div>
@@ -139,10 +137,15 @@ export default function WeeklyFundPage() {
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>{t("weeklyWindow.yourProgress")}</span>
                   <span className="font-medium text-foreground">
-                    {t("weeklyWindow.milestonesHit", { count: String(milestonesHit) })}
+                    {t("weeklyWindow.rawPoints", {
+                    count: user.raw.toString(),
+                    cap: cap === undefined ? "—" : String(cap),
+                  })}
                   </span>
                 </div>
-                <Progress value={progressPct} />
+                {cap === 0
+                ? <p className="text-xs text-muted-foreground">{t("weeklyWindow.debtPaused")}</p>
+                : <Progress value={progressPct} />}
               </div>
             </CardContent>
           </Card>
