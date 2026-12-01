@@ -34,23 +34,33 @@ cd "$release"
 
 git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags "$previous" "$base"
 git switch --detach "$base"
+patch_landing=0
 if ! git -c user.name='Dravon Release' -c user.email='release@localhost' merge --no-ff --no-commit "$revision"; then
   mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
   (( ${#conflicts[@]} > 0 )) || die 'SDX portal merge failed.'
   for file in "${conflicts[@]}"; do
     case "$file" in
       README.md|.env.example) git checkout --ours -- "$file"; git add -- "$file" ;;
+      app/page.tsx)
+        git checkout --ours -- "$file"
+        git add -- "$file"
+        patch_landing=1
+        ;;
       *) die "Unresolved source conflict in $file. The active release has not changed." ;;
     esac
   done
 fi
-if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
-  git -c user.name='Dravon Release' -c user.email='release@localhost' commit -m 'Install Syndx portal'
-fi
-
 ln -s "$root/shared/.env.local" .env.local
 ln -s "$root/shared/data" data
 npm ci --include=dev --no-audit --no-fund
+if (( patch_landing == 1 )); then
+  landing_file=$(node scripts/add-syndx-to-home.cjs app/page.tsx)
+  git add -- "$landing_file"
+  printf 'Added Syndx to the existing homepage in %s\n' "$landing_file"
+fi
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  git -c user.name='Dravon Release' -c user.email='release@localhost' commit -m 'Install Syndx portal'
+fi
 npm run build
 node --test tests/*.test.cjs
 

@@ -32,10 +32,10 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { NetworkCanvas } from "@/components/landing/network-canvas";
+import { SyndxLandingSection } from "@/components/landing/syndx-section";
 import { useMainBulkInfo } from "@/hooks/useMainBulkInfo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useTranslation } from "@/contexts/language-context";
-import { SYNDX_SITE_URL } from "@/lib/syndx";
 import { getLocalizedHelpFaq } from "@/lib/help-content";
 import { FACTORY_ADDRESS } from "@/contracts/addresses";
 
@@ -297,28 +297,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="token" aria-labelledby="token-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12 md:px-8 md:py-16">
-        <div className="premium-feature-card grid gap-6 rounded-2xl p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div className="min-w-0">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-              <Coins className="h-4 w-4" aria-hidden="true" />
-              BNB Smart Chain
-            </div>
-            <h2 id="token-title" className="text-2xl font-bold tracking-tight md:text-3xl">{t("sdx.title")}</h2>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
-              {t("landing.sdxSection.description")}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <a href={SYNDX_SITE_URL}>{t("sdx.website")}</a>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/sdx">{t("landing.sdxSection.panel")}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <SyndxLandingSection />
 
       {/* Smart contract execution */}
       <section className="border-y" style={{ borderColor: "var(--fx-border)", backgroundColor: "var(--fx-surface)" }}>
