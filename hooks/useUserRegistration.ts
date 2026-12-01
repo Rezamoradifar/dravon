@@ -3,7 +3,7 @@
 import { useReadContracts, useReadContract } from "wagmi";
 import type { Address } from "viem";
 
-import { FACTORY_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 
 /**
@@ -17,8 +17,8 @@ export function useUserRegistration(address?: Address) {
   const { data, isLoading: isStatusLoading, refetch: refetchStatus } = useReadContracts({
     contracts: address
       ? [
-          { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "userAddrExists", args: [address] },
-          { address: FACTORY_ADDRESS, abi: factoryAbi, functionName: "addrToId", args: [address] },
+          { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "userAddrExists", args: [address] },
+          { address: FACTORY_ADDRESS, chainId: CHAIN_ID, abi: factoryAbi, functionName: "addrToId", args: [address] },
         ]
       : [],
     query: { enabled: Boolean(address), refetchInterval: 20_000 },
@@ -29,6 +29,7 @@ export function useUserRegistration(address?: Address) {
   const hasUserId = userId !== undefined && userId > 0;
 
   const { data: userData, isLoading: isUserDataLoading } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "getUserData",
@@ -37,6 +38,7 @@ export function useUserRegistration(address?: Address) {
   });
 
   const { data: periodEarnable, isLoading: isEarnableLoading } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "getUserPeriodEarnable",
@@ -45,6 +47,7 @@ export function useUserRegistration(address?: Address) {
   });
 
   const { data: debt, isLoading: isDebtLoading } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "userDebt",
@@ -53,7 +56,7 @@ export function useUserRegistration(address?: Address) {
   });
 
   const currentEntrance = userData ? Number(userData[8]) : undefined;
-  // v7.4: an $11 installment account (booked as entrance 50) still in debt can
+  // An $11 installment account (booked as entrance 50) still in debt can
   // clear it with chargeAccount(50) for $55. Any other chargeAccount(50) reverts
   // with InvalidTopupTarget(), so only offer it when both conditions hold.
   const canPayOffDebt = currentEntrance === 50 && debt !== undefined && debt > 0n;

@@ -105,7 +105,7 @@ export const TROUBLESHOOTING: TroubleshootingRow[] = [
   {
     symptom: "AlreadyVoted error",
     cause: "You already voted to shut down this round",
-    fix: "No action needed - one vote per round is allowed",
+    fix: "Each account can cast one shutdown vote",
   },
   {
     symptom: 'Swap quote shows "No liquidity route"',

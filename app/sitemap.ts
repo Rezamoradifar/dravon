@@ -5,6 +5,7 @@ const ROUTES = [
   "/dashboard",
   "/pulse",
   "/weekly",
+  "/sdx",
   "/help",
   "/register",
   "/charge",

@@ -1,16 +1,10 @@
 export const roundWindowAbi = [
-  {
-    inputs: [{ internalType: "address", name: "_factory", type: "address" }],
-    stateMutability: "payable",
-    type: "constructor",
-  },
   { inputs: [], name: "AlreadyVoted", type: "error" },
   { inputs: [], name: "EmergencyShutdown", type: "error" },
   // Both new in v2: FlashRequired fires when a user has used both renewals
   // allowed in the current cycle and must flash before topping up again -
   // temporary and self-clearing, distinct from MaxReached (balance capped).
   { inputs: [], name: "FlashRequired", type: "error" },
-  { inputs: [], name: "InsufficientPayment", type: "error" },
   { inputs: [], name: "InvalidAddress", type: "error" },
   { inputs: [], name: "InvalidStartBox", type: "error" },
   { inputs: [], name: "MaxReached", type: "error" },
@@ -30,13 +24,6 @@ export const roundWindowAbi = [
   { inputs: [], name: "UnsentValue", type: "error" },
   { inputs: [], name: "UserNotFound", type: "error" },
   { inputs: [], name: "WindowClosed", type: "error" },
-  {
-    inputs: [],
-    name: "LatestWindow",
-    outputs: [{ internalType: "address", name: "window", type: "address" }],
-    stateMutability: "view",
-    type: "function",
-  },
   {
     inputs: [
       { internalType: "uint24", name: "startBox", type: "uint24" },
@@ -101,7 +88,7 @@ export const roundWindowAbi = [
     name: "getUserBulkInfo",
     outputs: [
       { internalType: "string", name: "roundPoints", type: "string" },
-      { internalType: "string", name: "roundEnter", type: "string" },
+      { internalType: "string", name: "unmatchedVolume", type: "string" },
       { internalType: "string", name: "worth", type: "string" },
       { internalType: "string", name: "users", type: "string" },
       { internalType: "string", name: "dirEarned", type: "string" },
@@ -127,13 +114,6 @@ export const roundWindowAbi = [
       { internalType: "string[]", name: "binaryFlash", type: "string[]" },
     ],
     stateMutability: "view",
-    type: "function",
-  },
-  {
-    inputs: [{ internalType: "uint256", name: "round", type: "uint256" }],
-    name: "init",
-    outputs: [],
-    stateMutability: "nonpayable",
     type: "function",
   },
   {
@@ -193,4 +173,31 @@ export const roundWindowAbi = [
     type: "function",
   },
   { stateMutability: "payable", type: "receive" },
+  { inputs: [], name: "AlreadyInitialized", type: "error" },
+  { inputs: [], name: "InsufficientBalance", type: "error" },
+  { inputs: [], name: "InvalidRecipient", type: "error" },
+  { inputs: [], name: "InvalidVenue", type: "error" },
+  {
+    inputs: [],
+    name: "sdx",
+    outputs: [
+      { internalType: "contract ISdx", name: "", type: "address" },
+    ],
+    stateMutability: "view",
+    type: "function",
+  },
+  { inputs: [], name: "AddressAlreadyRegistered", type: "error" },
+  { inputs: [], name: "AlreadyInitiated", type: "error" },
+  { inputs: [], name: "DirectDoesNotExist", type: "error" },
+  { inputs: [], name: "DirectsFull", type: "error" },
+  { inputs: [], name: "FailedDeployment", type: "error" },
+  { inputs: [], name: "InvalidTopupTarget", type: "error" },
+  { inputs: [], name: "NewAddressRegistered", type: "error" },
+  { inputs: [], name: "NotInAssuranceList", type: "error" },
+  { inputs: [], name: "OnlyVerifiedWindow", type: "error" },
+  { inputs: [], name: "PredecessorHasUnsettledEarnings", type: "error" },
+  { inputs: [], name: "ReferralDoesNotExist", type: "error" },
+  { inputs: [], name: "SameAddress", type: "error" },
+  { inputs: [], name: "UnderCommitmentTime", type: "error" },
+  { inputs: [], name: "UserNotRegistered", type: "error" },
 ] as const;

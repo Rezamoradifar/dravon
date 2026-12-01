@@ -6,28 +6,22 @@ page, and an educational arbitrage/flash-loan learning center.
 
 ## Contracts
 
-This app is wired to two addresses, both configured via environment variables:
+The dashboard targets SmartContract V8 on BNB Smart Chain (chain ID 56).
+`contracts/addresses.ts` defines the production factory and token addresses.
 
-- **Factory** (`NEXT_PUBLIC_FACTORY_ADDRESS`) - the `SmartContract` contract (source:
-  `SmartContract.sol` + `DataStorage.sol` + `WindowFactory.sol`). Deploys/tracks round windows and
-  holds per-user registration data. Read directly via `contracts/factoryAbi.ts` for registration
-  status (`userAddrExists`, `addrToId`), current tier (`getUserData`), remaining earnable cap
-  (`getUserPeriodEarnable`) and the tier cap formula (`entranceCap`).
-- **Window** (`NEXT_PUBLIC_WINDOW_ADDRESS`) - the current/latest round window contract (source:
-  `Window.sol`, deployed as `SmartContractWindow`). All the round-window reads and writes in this
-  app (`begin`, `chargeAccount`, `getMainBulkInfo`, `getUserBulkInfo`, ...) target this address,
-  using the ABI in `contracts/roundWindowAbi.ts`.
-
-The window contract exposes `LatestWindow()`, which is used to detect and warn when a newer window
-has been deployed than the one configured in `NEXT_PUBLIC_WINDOW_ADDRESS`.
+- The factory holds the ledger and provides `getLatestWindow()` and `weeklyWindow()`.
+- Every transaction that targets a round resolves the current window before requesting a wallet signature.
+  USDT payments require allowance for that window. If the round changes after approval, approve the new window.
+- The Syndx page reads `window.sdx()`, displays the token reserve and redemption value, and sends
+  `burn(amount)` to the SDX contract when the holder requests redemption.
+- The weekly fund receives 15% of each registration's base amount. Each $250 matched per leg earns
+  a raw weekly point, subject to the account cap and the three-in-four payout rule.
 
 ### Note on the Admin Panel
 
 The provided ABI has **no `owner()`/`admin()` getter**. `/admin` is therefore gated client-side by
 comparing the connected wallet to `NEXT_PUBLIC_ADMIN_ADDRESS`. This is a UX convenience only, not a
-security boundary - the contract itself enforces the real permission checks on
-`distributeMatchingBonuses` and `init`, and will revert for unauthorized callers regardless of what
-the front-end shows.
+security boundary - the contract itself enforces the settlement and window initialization rules. Round windows initialize automatically when the factory creates them.
 
 ### Note on `getUserTree`
 
@@ -37,7 +31,7 @@ breadth-first ("heap") order: index `0` is the root, and the children of node `i
 
 ### Note on Registration packages
 
-`begin`/`chargeAccount` only accept `startBox`/`targetBox` values of 10, 50 or 100 - `Window.sol`'s
+`begin` accepts `startBox` values of 10, 50 or 100, while `chargeAccount` accepts 50 or 100 - `Window.sol`'s
 `_calculateEntryRequirements` reverts with `InvalidStartBox` for any other value, and charges exactly
 `startBox * 1.1` USDT. The three package cards (Starter $11 / Professional $55 / Enterprise $110) are
 this exact formula applied to those three fixed values from the contract source - not invented
@@ -57,7 +51,6 @@ If a wallet is already registered, `/register` automatically shows a redirect to
 
 ### Note on the Activity/History panel
 
-The ABI defines no events, so there's no on-chain log to build a real transaction history from.
 The Dashboard's Activity panel always shows transactions submitted from the current browser. If you
 set `NEXT_PUBLIC_BSCSCAN_API_KEY` (and the app's chain is BNB Smart Chain), it additionally pulls the
 connected wallet's real transaction history with the window contract from BscScan's public API,
@@ -106,9 +99,6 @@ Open http://localhost:3000.
 See `.env.example` for the full list. At minimum you need:
 
 - `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` - get one for free at https://cloud.reown.com
-- `NEXT_PUBLIC_FACTORY_ADDRESS` / `NEXT_PUBLIC_WINDOW_ADDRESS` - already pre-filled with the
-  addresses this project was built for, override if you redeploy.
-- `NEXT_PUBLIC_CHAIN_ID` - defaults to BNB Smart Chain (56).
 - `NEXT_PUBLIC_ADMIN_ADDRESS` - wallet address that should see `/admin` (optional).
 - `NEXT_PUBLIC_BSCSCAN_API_KEY` - enables real wallet transaction history on the dashboard (optional).
 - `NEXT_PUBLIC_SITE_URL` - used to build `sitemap.xml` (optional).

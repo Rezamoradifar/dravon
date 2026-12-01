@@ -2,7 +2,7 @@ import { BaseError, ContractFunctionRevertedError } from "viem";
 
 const ERROR_MESSAGES: Record<string, string> = {
   AlreadyDistributed: "This weekly payout has already been distributed.",
-  AlreadyVoted: "You have already voted for shutdown this round.",
+  AlreadyVoted: "Your account has already voted for shutdown.",
   EmergencyShutdown: "The contract is in emergency shutdown.",
   // Temporary and self-clearing: the user must earn their balance back down to
   // zero before topping up again. Deliberately worded differently from
@@ -21,8 +21,17 @@ const ERROR_MESSAGES: Record<string, string> = {
   UnsentValue: "Refund of unused value failed.",
   UserNotFound: "This wallet is not registered.",
   WeekNotEnded: "This week hasn't closed yet - the weekly payout isn't available until it does.",
-  WindowClosed: "This round window is closed.",
+  WindowClosed: "This round has closed. Retry using the current round window.",
+  ZeroInput: "Enter an amount greater than zero.",
+  ERC20InsufficientBalance: "Your token balance is too low for this amount.",
 };
+
+export function contractErrorName(error: unknown) {
+  if (error instanceof BaseError) {
+    const reverted = error.walk((cause) => cause instanceof ContractFunctionRevertedError);
+    if (reverted instanceof ContractFunctionRevertedError) return reverted.data?.errorName;
+  }
+}
 
 export function parseContractError(error: unknown): string {
   if (error instanceof BaseError) {

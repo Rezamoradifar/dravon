@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { UserPlus, Wallet, Gift, RotateCw, KeyRound, ShieldOff } from "lucide-react";
+import { UserPlus, Wallet, Gift, KeyRound, ShieldOff } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { NetworkBanner } from "@/components/shared/network-banner";
@@ -56,19 +56,6 @@ function useActions(): Array<{
         { key: "weekNodes", label: t("contractActionsPage.distributeMatchingBonuses.weekNodes"), type: "uint", placeholder: t("contractActionsPage.distributeMatchingBonuses.weekNodesPlaceholder") },
         { key: "devPool", label: t("contractActionsPage.distributeMatchingBonuses.devPool"), type: "bool" },
       ],
-    },
-    {
-      functionName: "init",
-      signature: "init(uint256)",
-      title: t("contractActionsPage.init.title"),
-      description: t("contractActionsPage.init.description"),
-      icon: RotateCw,
-      fields: [{ key: "round", label: t("contractActionsPage.init.round"), type: "uint", placeholder: t("contractActionsPage.init.roundPlaceholder") }],
-      confirm: {
-        title: t("contractActionsPage.init.confirmTitle"),
-        description: t("contractActionsPage.init.confirmDescription"),
-        confirmLabel: t("contractActionsPage.init.confirmLabel"),
-      },
     },
     {
       functionName: "resetWalletAddress",

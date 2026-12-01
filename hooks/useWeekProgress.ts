@@ -3,35 +3,28 @@
 import { useAccount, useReadContract } from "wagmi";
 import type { Address } from "viem";
 
-import { FACTORY_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 import { useUserRegistration } from "@/hooks/useUserRegistration";
 
-// getWeekProgress reports in "leg-worth units" - the spec's own conversion
-// (multiply by 10 for USD) matches WEEK_MATCH_UNIT=50 meaning $500.
+// The factory stores leg volumes in $10 units and point counts as integers.
 const LEG_UNIT_TO_USD = 10;
 
 export interface WeekProgress {
   leftUsd: number;
   rightUsd: number;
   matchedUsd: number;
-  rawUsd: number;
-  credited: bigint;
 }
 
-/**
- * A user's own left-leg vs. right-leg volume toward this week's $500/$500
- * matching bonus, straight from the factory's getWeekProgress(userId, week) -
- * the per-user breakdown behind the aggregate numbers on WeeklyWindowCard.
- */
 export function useWeekProgress(address?: Address, week?: bigint) {
   const { address: connectedAddress } = useAccount();
   const userAddress = address ?? connectedAddress;
-  const { userId } = useUserRegistration(userAddress);
+  const { userId, currentEntrance, debt } = useUserRegistration(userAddress);
 
   const enabled = Boolean(userId && userId > 0 && week !== undefined);
 
   const { data, isLoading, isError, refetch } = useReadContract({
+    chainId: CHAIN_ID,
     address: FACTORY_ADDRESS,
     abi: factoryAbi,
     functionName: "getWeekProgress",
@@ -44,10 +37,12 @@ export function useWeekProgress(address?: Address, week?: bigint) {
         leftUsd: Number(data[0]) * LEG_UNIT_TO_USD,
         rightUsd: Number(data[1]) * LEG_UNIT_TO_USD,
         matchedUsd: Number(data[2]) * LEG_UNIT_TO_USD,
-        rawUsd: Number(data[3]) * LEG_UNIT_TO_USD,
-        credited: data[4],
       }
     : undefined;
 
-  return { progress, isLoading, isError, refetch };
+  const cap = currentEntrance === undefined || debt === undefined
+    ? undefined
+    : debt > 0n ? 0 : currentEntrance === 100 ? 8 : 1;
+
+  return { progress, cap, isLoading, isError, refetch };
 }

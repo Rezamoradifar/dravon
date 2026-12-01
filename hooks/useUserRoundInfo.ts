@@ -4,6 +4,7 @@ import { useReadContract } from "wagmi";
 import type { Address } from "viem";
 
 import { roundWindowAbi } from "@/contracts/roundWindowAbi";
+import { CHAIN_ID } from "@/contracts/addresses";
 import { useLatestRoundWindow } from "@/hooks/useLatestRoundWindow";
 import { useRoundCounter } from "@/hooks/useRoundCounter";
 import type { UserRoundInfo } from "@/types/contract";
@@ -23,9 +24,10 @@ export function useUserRoundInfo(userAddr: Address | undefined, boundA: number, 
 
   const newer = Math.max(0, Math.min(boundA, boundB));
   const older = roundCounter === undefined ? undefined : Math.min(Math.max(boundA, boundB), roundCounter);
-  const ready = Boolean(userAddr) && older !== undefined && older >= newer;
+  const ready = Boolean(windowAddress && userAddr) && older !== undefined && older >= newer;
 
   const { data, isLoading, isError, refetch } = useReadContract({
+    chainId: CHAIN_ID,
     address: windowAddress,
     abi: roundWindowAbi,
     functionName: "getUserRoundInfo",

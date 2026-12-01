@@ -3,6 +3,7 @@
 import { useReadContract } from "wagmi";
 
 import { roundWindowAbi } from "@/contracts/roundWindowAbi";
+import { CHAIN_ID } from "@/contracts/addresses";
 import { useLatestRoundWindow } from "@/hooks/useLatestRoundWindow";
 import { useRoundCounter } from "@/hooks/useRoundCounter";
 import type { MainBulkInfo } from "@/types/contract";
@@ -17,11 +18,12 @@ export function useMainBulkInfo(roundsAgo: bigint | number = 0) {
   const safeRoundsAgo = requested === 0 ? 0 : roundCounter === undefined ? undefined : Math.min(requested, roundCounter);
 
   const { data, isLoading, isError, refetch } = useReadContract({
+    chainId: CHAIN_ID,
     address: windowAddress,
     abi: roundWindowAbi,
     functionName: "getMainBulkInfo",
     args: safeRoundsAgo === undefined ? undefined : [BigInt(safeRoundsAgo)],
-    query: { enabled: safeRoundsAgo !== undefined, refetchInterval: 20_000 },
+    query: { enabled: Boolean(windowAddress) && safeRoundsAgo !== undefined, refetchInterval: 20_000 },
   });
 
   const info: MainBulkInfo | undefined = data

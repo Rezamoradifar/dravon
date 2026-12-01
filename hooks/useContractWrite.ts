@@ -4,14 +4,16 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   useWriteContract,
-  useWaitForTransactionReceipt,
   usePublicClient,
   useAccount,
-  useChainId,
-  useChains,
 } from "wagmi";
-import type { Abi } from "viem";
+import { parseUnits, type Abi, type Hash } from "viem";
+import { bsc } from "wagmi/chains";
 
+import { CHAIN_ID } from "@/contracts/addresses";
+import { sdxAbi } from "@/contracts/sdxAbi";
+import { prepareGas, readCurrentSdx, readUsdtAllowance, waitForV8Receipt, withCurrentRound } from "@/lib/v8-transactions";
+import { tierByEntrance, tierCostUsd } from "@/lib/packages";
 import { roundWindowAbi } from "@/contracts/roundWindowAbi";
 import { parseContractError } from "@/lib/errors";
 import { explorerTxLink } from "@/lib/format";
@@ -28,45 +30,58 @@ export type RoundWindowFunctionName =
   | "distributeMatchingBonuses"
   | "voteShutdown"
   | "terminateAccount"
-  | "resetWalletAddress"
-  | "init";
+  | "resetWalletAddress";
 
-export function useContractWrite(functionName: RoundWindowFunctionName) {
-  const { address } = useAccount();
-  const chainId = useChainId();
-  const chains = useChains();
-  const publicClient = usePublicClient();
-  const { address: windowAddress } = useLatestRoundWindow();
+export function useContractWrite(functionName: RoundWindowFunctionName | "burn") {
+  const { address, chainId } = useAccount();
+  const publicClient = usePublicClient({ chainId: CHAIN_ID });
+  const { refetch: refreshWindow } = useLatestRoundWindow();
   const [estimatedGas, setEstimatedGas] = React.useState<bigint | null>(null);
   const [isEstimating, setIsEstimating] = React.useState(false);
+  const [isPreparing, setIsPreparing] = React.useState(false);
+  const inFlight = React.useRef(false);
 
-  const { writeContractAsync, data: hash, isPending: isSigning, reset } = useWriteContract();
+  const { writeContractAsync, data: hash, reset } = useWriteContract();
+  const [outcome, setOutcome] = React.useState<"idle" | "confirmed" | "reverted">("idle");
 
-  const {
-    isLoading: isConfirming,
-    isSuccess: isConfirmed,
-    isError: isReceiptError,
-    error: receiptError,
-  } = useWaitForTransactionReceipt({ hash });
+  async function prepare(args: readonly unknown[], value?: bigint) {
+    if (!publicClient || !address) throw new Error("Connect your wallet first.");
+    if (chainId !== CHAIN_ID) throw new Error("Switch your wallet to BNB Smart Chain.");
 
-  const chain = chains.find((c) => c.id === chainId);
+    const account = address;
+    if (functionName === "burn") {
+      const token = await readCurrentSdx(publicClient);
+      const transaction = { address: token, abi: sdxAbi, functionName, args } as const;
+      const gas = await prepareGas(publicClient, account, transaction);
+      return { ...transaction, ...gas, account, chainId: CHAIN_ID };
+    }
+
+    return withCurrentRound(publicClient, async (window) => {
+      if ((functionName === "begin" || functionName === "chargeAccount") && !value) {
+        const tier = tierByEntrance(Number(args[0]));
+        if (!tier) throw new Error("Choose a valid package.");
+        const amount = tierCostUsd(tier.entrance);
+        const allowance = await readUsdtAllowance(publicClient, account, window);
+        if (allowance < parseUnits(String(amount), 18)) {
+          throw new Error("Approve USDT for the current round before continuing.");
+        }
+      }
+
+      const transaction = { address: window, abi: roundWindowAbi, functionName, args, value };
+      const gas = await prepareGas(publicClient, account, transaction);
+      return { ...transaction, ...gas, account, chainId: CHAIN_ID };
+    });
+  }
 
   async function estimateGas(args: readonly unknown[], value?: bigint) {
-    if (!publicClient || !address) return null;
     setIsEstimating(true);
     try {
-      const gas = await publicClient.estimateContractGas({
-        address: windowAddress,
-        abi: roundWindowAbi as unknown as Abi,
-        functionName,
-        args,
-        account: address,
-        value,
-      });
+      const { gas } = await prepare(args, value);
       setEstimatedGas(gas);
       return gas;
     } catch (error) {
       setEstimatedGas(null);
+      toast.error(parseContractError(error));
       return null;
     } finally {
       setIsEstimating(false);
@@ -74,30 +89,35 @@ export function useContractWrite(functionName: RoundWindowFunctionName) {
   }
 
   async function execute(args: readonly unknown[], value?: bigint) {
+    if (inFlight.current) return null;
+    inFlight.current = true;
+    setIsPreparing(true);
     reset();
-    const toastId = toast.loading("Confirm the transaction in your wallet...");
+    setOutcome("idle");
+    let txHash: Hash | undefined;
+    const toastId = toast.loading("Checking the transaction...");
     try {
-      const txHash = await writeContractAsync({
-        address: windowAddress,
-        abi: roundWindowAbi as unknown as Abi,
-        functionName,
-        args,
-        value,
-      });
+      const prepared = await prepare(args, value);
+      setEstimatedGas(prepared.gas);
+      toast.loading("Confirm the transaction in your wallet...", { id: toastId });
+      txHash = await writeContractAsync({ ...prepared, abi: prepared.abi as Abi });
 
       if (address) logActivity({ hash: txHash, functionName, from: address });
 
-      const link = explorerTxLink(chainId, chain?.blockExplorers?.default.url, txHash);
+      const link = explorerTxLink(CHAIN_ID, bsc.blockExplorers.default.url, txHash);
       toast.loading("Transaction submitted, waiting for confirmation...", {
         id: toastId,
-        description: link ? link : txHash,
+        description: link ?? txHash,
       });
 
-      const receipt = await publicClient?.waitForTransactionReceipt({ hash: txHash });
+      if (!publicClient) throw new Error("The BSC connection is unavailable.");
+      const receipt = await waitForV8Receipt(publicClient, txHash);
 
-      if (receipt?.status === "reverted") {
+      if (receipt.status === "reverted") {
+        setOutcome("reverted");
+        void refreshWindow();
         updateActivityStatus(txHash, "failed");
-        toast.error("Transaction reverted on-chain.", { id: toastId });
+        toast.error("Transaction reverted on-chain. Check the current round before retrying.", { id: toastId });
         if (address) {
           pushNotification({
             kind: "tx-failed",
@@ -111,10 +131,12 @@ export function useContractWrite(functionName: RoundWindowFunctionName) {
         return null;
       }
 
+      setOutcome("confirmed");
       updateActivityStatus(txHash, "confirmed");
+      const confirmedLink = explorerTxLink(CHAIN_ID, bsc.blockExplorers.default.url, receipt.transactionHash);
       toast.success("Transaction confirmed", {
         id: toastId,
-        description: link ? link : txHash,
+        description: confirmedLink ?? receipt.transactionHash,
       });
       if (address) {
         pushNotification({
@@ -131,14 +153,18 @@ export function useContractWrite(functionName: RoundWindowFunctionName) {
       // and everything else already has a user, so this stays a one-time
       // welcome moment rather than firing on every confirmed transaction.
       if (functionName === "begin") speakWelcome();
-      return txHash;
+      return receipt.transactionHash;
     } catch (error) {
-      toast.error("Transaction failed", {
+      void refreshWindow();
+      toast.error(txHash ? "Transaction confirmation unavailable" : "Transaction failed", {
         id: toastId,
         description: parseContractError(error),
       });
       vibrate("error");
       throw error;
+    } finally {
+      inFlight.current = false;
+      setIsPreparing(false);
     }
   }
 
@@ -147,12 +173,10 @@ export function useContractWrite(functionName: RoundWindowFunctionName) {
     estimateGas,
     estimatedGas,
     isEstimating,
-    isSigning,
-    isConfirming,
-    isConfirmed,
-    isReceiptError,
-    receiptError,
+    isSigning: isPreparing && !hash,
+    isConfirming: isPreparing && Boolean(hash),
+    isConfirmed: outcome === "confirmed",
+    isReceiptError: outcome === "reverted",
     hash,
-    reset,
   };
 }

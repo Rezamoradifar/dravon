@@ -26,13 +26,14 @@ export function useExplorerHistory(address?: string) {
   const enabled = Boolean(BSCSCAN_API_KEY && address && PRIMARY_CHAIN_ID === bsc.id);
 
   React.useEffect(() => {
-    if (!enabled || !address) {
+    if (!enabled || !address || !windowAddress) {
       setEntries([]);
       return;
     }
 
     let cancelled = false;
     const walletAddress = address;
+    const windowTarget = windowAddress.toLowerCase();
 
     async function load() {
       setIsLoading(true);
@@ -47,7 +48,7 @@ export function useExplorerHistory(address?: string) {
           Array.isArray(json.result) ? json.result : [];
 
         const decoded: ActivityEntry[] = results
-          .filter((tx) => tx.to?.toLowerCase() === windowAddress.toLowerCase() && tx.input !== "0x")
+          .filter((tx) => tx.to?.toLowerCase() === windowTarget && tx.input !== "0x")
           .map((tx) => {
             let functionName = "unknown";
             try {

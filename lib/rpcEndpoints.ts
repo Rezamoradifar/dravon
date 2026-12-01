@@ -5,6 +5,7 @@ import { bsc, bscTestnet } from "wagmi/chains";
 export const RPC_ENDPOINTS: Record<number, string[]> = {
   [bsc.id]: [
     "https://bsc-dataseed.binance.org/",
+    "https://bsc-dataseed1.binance.org/",
     "https://rpc.ankr.com/bsc",
     "https://bsc.publicnode.com",
     "https://1rpc.io/bnb",

@@ -2,18 +2,18 @@
 
 import * as React from "react";
 import { useReadContract, useWatchContractEvent } from "wagmi";
-import type { Address } from "viem";
+import { isAddress, zeroAddress, type Address } from "viem";
 
-import { FACTORY_ADDRESS, WEEKLY_WINDOW_ADDRESS } from "@/contracts/addresses";
+import { CHAIN_ID, FACTORY_ADDRESS } from "@/contracts/addresses";
 import { factoryAbi } from "@/contracts/factoryAbi";
 
-const STORAGE_KEY = "round-dashboard:latest-weekly-window:v7_4";
+const STORAGE_KEY = "round-dashboard:latest-weekly-window:v8";
 
 function readCachedWindow(): Address | undefined {
   if (typeof window === "undefined") return undefined;
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
-    return value && value.startsWith("0x") ? (value as Address) : undefined;
+    return value && isAddress(value) && value !== zeroAddress ? value : undefined;
   } catch {
     return undefined;
   }
@@ -27,17 +27,12 @@ function writeCachedWindow(address: Address) {
   }
 }
 
-/**
- * Resolves the weekly $500-matching window currently collecting, live from the
- * factory - mirrors {useLatestRoundWindow} for the same reason: a week that has
- * ended is superseded by a new clone (see WeeklyWindowCreated), and a stale
- * hand-configured address would silently start reading the wrong week's pool.
- */
 export function useLatestWeeklyWindow() {
   const [cached, setCached] = React.useState<Address | undefined>(() => readCachedWindow());
 
   const { data, isLoading, isError, refetch } = useReadContract({
     address: FACTORY_ADDRESS,
+    chainId: CHAIN_ID,
     abi: factoryAbi,
     functionName: "weeklyWindow",
     query: { refetchInterval: 30_000 },
@@ -45,6 +40,7 @@ export function useLatestWeeklyWindow() {
 
   useWatchContractEvent({
     address: FACTORY_ADDRESS,
+    chainId: CHAIN_ID,
     abi: factoryAbi,
     eventName: "WeeklyWindowCreated",
     onLogs: () => {
@@ -52,7 +48,7 @@ export function useLatestWeeklyWindow() {
     },
   });
 
-  const resolved = data as Address | undefined;
+  const resolved = data && data !== zeroAddress ? data : undefined;
 
   React.useEffect(() => {
     if (resolved) {
@@ -61,7 +57,7 @@ export function useLatestWeeklyWindow() {
     }
   }, [resolved]);
 
-  const address = resolved ?? cached ?? WEEKLY_WINDOW_ADDRESS;
+  const address = resolved ?? cached;
 
   return {
     address,
