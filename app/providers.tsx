@@ -34,10 +34,11 @@ function CustomAvatar({ address, size }: { address: string; ensImage?: string | 
  * ThemeProvider's defaultTheme="dark") until mounted, then switch to the real
  * resolved theme - identical on server and first client render either way.
  */
+const noThemeSubscription = () => () => undefined;
+
 function RainbowKitWithTheme({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const mounted = React.useSyncExternalStore(noThemeSubscription, () => true, () => false);
 
   const isDark = !mounted || resolvedTheme === "dark";
 
@@ -45,8 +46,8 @@ function RainbowKitWithTheme({ children }: { children: React.ReactNode }) {
     <RainbowKitProvider
       theme={
         isDark
-          ? darkTheme({ accentColor: "hsl(187 95% 55%)", borderRadius: "medium" })
-          : lightTheme({ accentColor: "hsl(187 90% 38%)", borderRadius: "medium" })
+          ? darkTheme({ accentColor: "#f5f5f5", accentColorForeground: "#080808", borderRadius: "medium" })
+          : lightTheme({ accentColor: "#111111", accentColorForeground: "#ffffff", borderRadius: "medium" })
       }
       avatar={CustomAvatar}
       modalSize="compact"
@@ -69,7 +70,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <LanguageProvider>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="scn-black-v2" disableTransitionOnChange>
         <WagmiProvider config={wagmiConfig}>
           <QueryClientProvider client={queryClient}>
             <RainbowKitWithTheme>

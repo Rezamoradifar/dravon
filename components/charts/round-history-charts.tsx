@@ -56,8 +56,8 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
             <BarChart data={rows}>
               <defs>
                 <linearGradient id="pointsFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(244 75% 59%)" stopOpacity={1} />
-                  <stop offset="100%" stopColor="hsl(244 75% 59%)" stopOpacity={0.4} />
+                  <stop offset="0%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={1} />
+                  <stop offset="100%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={0.4} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -79,8 +79,8 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
             <AreaChart data={rows}>
               <defs>
                 <linearGradient id="directIncomeFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(142 71% 45%)" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="hsl(142 71% 45%)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--scn-chart-3, #249370)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--scn-chart-3, #249370)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -90,7 +90,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
               <Area
                 type="monotone"
                 dataKey="directIncome"
-                stroke="hsl(142 71% 45%)"
+                stroke="var(--scn-chart-3, #249370)"
                 fill="url(#directIncomeFill)"
                 strokeWidth={2}
               />
@@ -108,8 +108,8 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
             <AreaChart data={rows}>
               <defs>
                 <linearGradient id="binaryIncomeFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(38 92% 50%)" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="hsl(38 92% 50%)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--scn-chart-2, #82828a)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--scn-chart-2, #82828a)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -119,7 +119,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
               <Area
                 type="monotone"
                 dataKey="binaryIncome"
-                stroke="hsl(38 92% 50%)"
+                stroke="var(--scn-chart-2, #82828a)"
                 fill="url(#binaryIncomeFill)"
                 strokeWidth={2}
               />
@@ -137,12 +137,12 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
             <AreaChart data={rows}>
               <defs>
                 <linearGradient id="directFlashFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(244 75% 59%)" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="hsl(244 75% 59%)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="binaryFlashFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(0 84% 60%)" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="hsl(0 84% 60%)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--scn-chart-4, #ce545d)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--scn-chart-4, #ce545d)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -154,7 +154,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
                 type="monotone"
                 dataKey="directFlash"
                 name={t("historyPage.directFlash")}
-                stroke="hsl(244 75% 59%)"
+                stroke="var(--scn-chart-1, #aaaaaa)"
                 fill="url(#directFlashFill)"
                 strokeWidth={2}
               />
@@ -162,7 +162,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
                 type="monotone"
                 dataKey="binaryFlash"
                 name={t("historyPage.binaryFlash")}
-                stroke="hsl(0 84% 60%)"
+                stroke="var(--scn-chart-4, #ce545d)"
                 fill="url(#binaryFlashFill)"
                 strokeWidth={2}
               />

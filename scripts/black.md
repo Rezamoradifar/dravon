@@ -1,19 +1,23 @@
-# Black landing release
+# Black landing page and user panel
 
-This branch is based on the V8 dashboard. It includes a bilingual landing page, six product cards and a dashboard that shows the active window without the Factory row. The UI update does not deploy contracts or change wallet operations.
+The English and Persian dashboards share the landing page’s black and silver palette. The new panel defaults to dark mode and remembers an explicit choice of light mode. The account page shows wallet search, round information and links to history and genealogy. The network page retains the active window and omits the Factory row. Chart colors, navigation, shared controls and the mobile menu use the new theme.
 
-## Updating an existing installation
+## Update an existing release
 
-Use a separate, clean checkout of this branch. Run the commands as the account that owns the existing website process in PM2. Supply the intended machine's short hostname and the absolute application directory. The PM2 application name must match the directory name.
+Use a clean, separate checkout of the reviewed commit. Run the installer as the account that manages the existing website in PM2. Replace EXPECTED_HOST with the short hostname and APP_ROOT with the absolute application directory. The PM2 app name must match the directory name.
 
 ```bash
 bash scripts/install-black.sh check EXPECTED_HOST APP_ROOT
 bash scripts/install-black.sh apply EXPECTED_HOST APP_ROOT
 ```
 
-The check validates the local release layout, shared environment and data links, current PM2 process, existing page, dashboard and available disk space. Apply repeats the checks and builds a new release using the installed dependencies. It copies only the landing files and assets from this checkout and removes the Factory row from the staged dashboard. It checks the page, assets and product paths on a temporary local port before switching the current release and reloading the web process.
+The check validates the host, release layout, shared environment and data links, PM2 process, available storage, file checksums and supported source files. It leaves the running site in place. If the check reports an unrecognized file, compare the installed source against this release before proceeding.
 
-An unsuccessful activation triggers an attempt to restore the previous release. Look for the final status in the terminal. To restore the saved previous version manually while Black is active, run the following command from the same checkout.
+Apply repeats those checks and stages a copy of the active version. It supports the original V8 and Aurora layouts and the earlier Black landing page. It keeps the installed wallet connector, dependencies, contract addresses, data and transaction handlers. It builds the staged site and verifies local routes and artwork before it switches the current symlink and reloads the website. It checks the active site again on port 3000. No wallet signature is required.
+
+## Restore the previous version
+
+An unsuccessful activation triggers an attempt to restore the previous release. Check the last message printed in the terminal. To restore the saved version manually while the new panel is active, run this command from the same checkout.
 
 ```bash
 bash scripts/install-black.sh rollback EXPECTED_HOST APP_ROOT

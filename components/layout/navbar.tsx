@@ -2,59 +2,57 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Menu, Layers, ArrowLeft } from "lucide-react";
+import { Menu, X, House } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageToggle } from "./language-toggle";
 import { Sidebar } from "./sidebar";
 import { NotificationBell } from "@/components/shared/notification-bell";
-import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/language-context";
 
+function Wordmark() {
+  return (
+    <Link href="/" className="scn-wordmark" dir="ltr" aria-label="Smart Contract Platform">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="4.3" aria-hidden="true">
+        {[0, 120, 240].map(angle => <path key={angle} transform={`rotate(${angle} 24 24)`} d="M12.5 26.4 12.5 16 A11.5 11.5 0 0 1 35.5 16 L35.5 21.3 L25.9 26.8" strokeLinecap="round" />)}
+      </svg>
+      <span>Smart Contract<small>PLATFORM</small></span>
+    </Link>
+  );
+}
+
 export function Navbar() {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const { t } = useTranslation();
+  const drawer = React.useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const pathname = usePathname();
+  const { t, locale } = useTranslation();
+  const closeMenu = () => drawer.current?.close();
+
+  React.useEffect(() => { closeMenu(); }, [pathname]);
+  React.useEffect(() => {
+    const wide = window.matchMedia("(min-width: 981px)");
+    const onResize = () => { if (wide.matches) closeMenu(); };
+    wide.addEventListener("change", onResize);
+    return () => wide.removeEventListener("change", onResize);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-6">
-        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            aria-label={t("nav.toggleNavigation")}
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <Menu />
-          </Button>
-          <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Layers className="h-4 w-4" />
-            </span>
-            <span className="hidden sm:inline">{t("nav.brand")}</span>
-          </Link>
+    <header className="scn-app-navbar">
+      <div className="scn-app-header-inner">
+        <div className="scn-brand-group">
+          <button type="button" className="scn-menu-open" aria-label={t("nav.toggleNavigation")}
+            aria-expanded={open} aria-controls="scn-app-mobile-navigation"
+            onClick={() => { drawer.current?.showModal(); setOpen(true); }}><Menu size={21}/></button>
+          <Wordmark />
         </div>
-
-        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <Button asChild variant="ghost" size="icon" className="max-[359px]:hidden sm:hidden" aria-label={t("nav.backToLanding")}>
-            <Link href="/">
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-            </Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm" className="hidden gap-1.5 sm:inline-flex">
-            <Link href="/">
-              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-              {t("nav.backToLanding")}
-            </Link>
-          </Button>
+        <Link href="/" className="scn-home"><House size={16}/>{t("nav.backToLanding")}</Link>
+        <div className="scn-head-controls">
           <LanguageToggle />
           <ThemeToggle />
           <NotificationBell />
-          {/* On phones: avatar only once connected, and keep "Connect Wallet" on one line. */}
-          <div className="shrink-0 whitespace-nowrap">
+          <div className="scn-app-nav-wallet">
             <ConnectButton
               showBalance={false}
               chainStatus={{ smallScreen: "none", largeScreen: "icon" }}
@@ -63,17 +61,17 @@ export function Navbar() {
           </div>
         </div>
       </div>
-
-      <div
-        className={cn(
-          "overflow-hidden border-t border-primary/20 bg-background/95 backdrop-blur-md transition-[max-height] duration-300 md:hidden",
-          mobileOpen ? "max-h-[80vh]" : "max-h-0",
-        )}
-      >
-        <div className="max-h-[80vh] overflow-y-auto scrollbar-thin">
-          <Sidebar onNavigate={() => setMobileOpen(false)} />
+      <dialog ref={drawer} id="scn-app-mobile-navigation" className="scn-nav-drawer"
+        aria-label={t("nav.toggleNavigation")} onClose={() => setOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
+        <div className="scn-drawer-content">
+          <div className="scn-drawer-head">
+            <Wordmark />
+            <button type="button" onClick={closeMenu} aria-label={locale === "fa" ? "بستن منو" : "Close menu"}><X size={21}/></button>
+          </div>
+          <Sidebar onNavigate={closeMenu} />
         </div>
-      </div>
+      </dialog>
     </header>
   );
 }

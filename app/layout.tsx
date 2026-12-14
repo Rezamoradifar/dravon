@@ -3,6 +3,7 @@ import { Inter, Vazirmatn } from "next/font/google";
 import Script from "next/script";
 
 import "./globals.css";
+import "./panel-black.css";
 import { Providers } from "./providers";
 import { AppShell } from "@/components/layout/app-shell";
 import { FloatingLights } from "@/components/layout/floating-lights";
@@ -53,7 +54,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#080b14" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 

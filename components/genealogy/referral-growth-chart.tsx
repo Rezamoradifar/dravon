@@ -32,8 +32,8 @@ export function ReferralGrowthChart({ address }: { address?: Address }) {
             <BarChart data={data}>
               <defs>
                 <linearGradient id="referralPointsFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(244 75% 59%)" stopOpacity={1} />
-                  <stop offset="100%" stopColor="hsl(244 75% 59%)" stopOpacity={0.4} />
+                  <stop offset="0%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={1} />
+                  <stop offset="100%" stopColor="var(--scn-chart-1, #aaaaaa)" stopOpacity={0.4} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />

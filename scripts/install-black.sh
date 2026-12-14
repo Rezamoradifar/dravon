@@ -39,18 +39,21 @@ smoke(){
     for path in /sdx /products/vpn /products/giftcards /products/prompt-guide /games /learn;do
       [[ "$body" == *"href=\"$path\""* ]] || return 1
     done
-    for path in halo sdx vpn guide gift play learn network pulse;do
+    for path in wallet halo sdx vpn guide gift play learn network pulse;do
       get_page "$1" "/scn-noir-v2/$path.webp" 2>/dev/null | cmp -s - "${3:-$target}/public/scn-noir-v2/$path.webp" || return 1
     done
     get_page "$1" /scn-noir-v2/display.woff2 2>/dev/null | cmp -s - "${3:-$target}/public/scn-noir-v2/display.woff2" || return 1
   else
-    [[ "$body" != *'class="noir"'* ]] || return 1
+    [[ "$body" != *'scn-black'* ]] || return 1
   fi
   local routes=(/dashboard /sdx)
-  if [[ "$2" == new ]];then routes+=(/products /products/vpn /products/giftcards /products/prompt-guide /learn /games);fi
+  if [[ "$2" == new ]];then routes+=(/user /history /genealogy /register /charge /products /products/vpn /products/giftcards /products/prompt-guide /learn /games);fi
   for path in "${routes[@]}";do
     body=$(get_page "$1" "$path" 2>/dev/null) || return 1
     [[ "$body" == *'<html'* ]] || return 1
+    if [[ "$2" == new && ( "$path" == /dashboard || "$path" == /user ) ]];then
+      [[ "$body" == *'scn-black'* && "$body" == *'scn-dashboard-hero'* ]] || return 1
+    fi
     if [[ "$2" == new && "$path" == /dashboard ]];then
       [[ "${body,,}" != *">factory<"* ]] || return 1
     fi
@@ -70,6 +73,7 @@ update_link(){
 }
 restart_web(){ pm2 startOrReload "$config" --only "$app" 9<&-; }
 check_source(){
+  python3 "$repo/scripts/black-panel.py" "$1" "$2"
   python3 - "$1" "$2" <<'PY_SOURCE'
 import hashlib
 from pathlib import Path
@@ -85,6 +89,7 @@ for path in (page, card):
 # Preserve the existing application. Only replace a known landing entry point.
 page_src = page.read_text().strip()
 supported = {
+    "a7bea778998e589af934d7e184e79f240023d9a2700fa4035f3694270ffeafcf",
     "111b9d274523d1c02f0104ef7f4dd776c3a7f45ffab654ccf562b746d127c407",
     "cbbef57c31ecf3984a871f7e49454ca6c171c42dc2de87206595c7834c7f2105",
 }
@@ -153,12 +158,24 @@ else
   [[ -f "$before/app/page.tsx" && -d "$before/components/landing" && -d "$before/public" && -f "$before/node_modules/next/dist/bin/next" ]] || fail 'Expected the Smart Contract Platform Next.js release.'
   [[ -L "$before/data" && -L "$before/.env.local" && -d "$before/data" && -f "$before/.env.local" ]] || fail 'Data or settings are not shared across releases. Inspect layout first.'
   [[ ! -L "$before/components/dashboard" ]] || fail 'Dashboard directory must be local.'
-  for rel in public/scn-noir-v2 app/black.css components/landing/BlackLanding.tsx;do
-    [[ ! -e "$before/$rel" && ! -L "$before/$rel" ]] || fail "A Black asset already exists: $rel"
+  if [[ -f "$before/app/panel-black.css" ]] && grep -Fq 'scn-black' "$before/components/layout/app-shell.tsx";then
+    smoke 3000 new "$before" || fail 'The existing Black panel needs review.'
+    log 'Black panel is already active. No changes made.'
+    exit 0
+  fi
+  if [[ -e "$before/public/scn-noir-v2" || -L "$before/public/scn-noir-v2" ]];then
+    [[ -d "$before/public/scn-noir-v2" && ! -L "$before/public/scn-noir-v2" ]] || fail 'Unexpected existing asset path.'
+    for asset in "$before/public/scn-noir-v2"/*;do
+      [[ -f "$asset" && ! -L "$asset" ]] && cmp -s "$asset" "$repo/public/scn-noir-v2/${asset##*/}" || fail 'Existing landing assets differ.'
+    done
+  fi
+  for rel in app/black.css components/landing/BlackLanding.tsx;do
+    [[ ! -L "$before/$rel" ]] || fail "Unexpected link at $rel"
+    if [[ -e "$before/$rel" ]];then cmp -s "$before/$rel" "$repo/$rel" || fail "Existing Black file differs: $rel";fi
   done
   [[ ! -L "$before/app" && ! -L "$before/components" && ! -L "$before/app/page.tsx" && ! -L "$before/components/landing" && ! -L "$before/public" ]] || fail 'Release source directories must be local.'
   check_source "$before" check
-  smoke 3000 old || fail 'The existing site did not match the expected homepage and routes.'
+  smoke 3000 old || fail 'The current home and network pages did not pass the checks.'
   need=$(du -sk --exclude=.next "$before"|cut -f1)
   have=$(df -Pk "$root/releases"|awk 'NR==2{print $4}')
   ((have>need+1572864)) || fail 'Insufficient space for an isolated release and build.'
@@ -175,11 +192,12 @@ else
   install -m 0644 "$repo/app/page.tsx" "$target/app/page.tsx"
   install -m 0644 "$repo/app/black.css" "$target/app/black.css"
   install -m 0644 "$repo/components/landing/BlackLanding.tsx" "$target/components/landing/BlackLanding.tsx"
-  mkdir "$target/public/scn-noir-v2"
-  for f in halo.webp vpn.webp guide.webp sdx.webp gift.webp play.webp learn.webp network.webp pulse.webp display.woff2 OFL.txt;do
+  mkdir -p "$target/public/scn-noir-v2"
+  for f in wallet.webp halo.webp vpn.webp guide.webp sdx.webp gift.webp play.webp learn.webp network.webp pulse.webp display.woff2 OFL.txt;do
     install -m 0644 "$repo/public/scn-noir-v2/$f" "$target/public/scn-noir-v2/$f"
   done
   export NEXT_TELEMETRY_DISABLED=1
+  log 'Building the landing page and user panel in the staged release.'
   (cd "$target" && node node_modules/next/dist/bin/next build) 9<&-
   log 'Build complete. Testing staged pages and artwork.'
   port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
