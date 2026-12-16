@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { toast } from "sonner";
 import { formatUnits, isAddressEqual, parseUnits } from "viem";
@@ -119,7 +120,7 @@ export default function SdxPage() {
             <CardDescription>{t("sdx.redeemDescription")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {!address ? <ConnectButton /> : (
+            {!address ? <WalletEntry><ConnectButton /></WalletEntry> : (
               <>
                 <dl className="grid grid-cols-2 gap-3">
                   <div>

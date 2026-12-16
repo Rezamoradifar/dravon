@@ -1,5 +1,6 @@
 import { getDefaultConfig } from "@rainbow-me/rainbowkit";
-import { http, fallback } from "wagmi";
+import { http, fallback, createConfig, createStorage, injected } from "wagmi";
+import { inSafePal, canPersist } from "@/lib/wallet-browser";
 import {
   mainnet,
   bsc,
@@ -47,12 +48,31 @@ function transportForChain(chainId: number) {
   );
 }
 
-export const wagmiConfig = getDefaultConfig({
-  appName: "Round Dashboard",
-  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "",
-  chains: orderedChains,
-  transports: Object.fromEntries(orderedChains.map((chain) => [chain.id, transportForChain(chain.id)])),
-  ssr: true,
-});
+const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim();
+const storageAvailable = canPersist();
+export const browserWalletOnly = inSafePal() || !storageAvailable || !walletConnectProjectId;
+export const isWalletConnectConfigured = Boolean(walletConnectProjectId) && !browserWalletOnly;
+const transports = Object.fromEntries(orderedChains.map(chain => [chain.id, transportForChain(chain.id)]));
+
+// Keep public reads independent of a QR relay in a native wallet browser.
+// The injected connector requests accounts only from a user-initiated connection.
+export const wagmiConfig = browserWalletOnly
+  ? createConfig({
+      chains: orderedChains,
+      connectors: [injected({ shimDisconnect: false, unstable_shimAsyncInject: 1500 })],
+      multiInjectedProviderDiscovery: false,
+      storage: storageAvailable ? undefined : createStorage({
+        storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      }),
+      transports,
+      ssr: true,
+    })
+  : getDefaultConfig({
+      appName: "Round Dashboard",
+      projectId: walletConnectProjectId!,
+      chains: orderedChains,
+      transports,
+      ssr: true,
+    });
 
 export const PRIMARY_CHAIN_ID = CHAIN_ID;

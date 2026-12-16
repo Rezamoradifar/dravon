@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { decodeEventLog, parseEther, formatEther, formatUnits, parseUnits } from "viem";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Coins, DollarSign, Dice5, Loader2, Plus, Users } from "lucide-react";
 
@@ -206,7 +207,7 @@ export default function LobbyPage() {
         {!isConnected && (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <p className="text-slate-300">Connect a wallet to create or join a table.</p>
-            <ConnectButton />
+            <WalletEntry><ConnectButton /></WalletEntry>
           </div>
         )}
 

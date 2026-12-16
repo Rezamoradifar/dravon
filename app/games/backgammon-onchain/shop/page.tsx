@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useAccount, usePublicClient, useSendTransaction, useWriteContract } from "wagmi";
 import { parseEther, parseUnits } from "viem";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Check, Dices, LayoutGrid, Loader2 } from "lucide-react";
 
@@ -95,7 +96,7 @@ export default function ShopPage() {
       </p>
 
       {!isConnected ? (
-        <ConnectButton />
+        <WalletEntry><ConnectButton /></WalletEntry>
       ) : !isAuthenticated ? (
         <button
           onClick={() => void login()}

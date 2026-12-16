@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useAccount, useReadContract, useWriteContract, usePublicClient } from "wagmi";
 import { formatEther, formatUnits } from "viem";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Volume2, VolumeX, Vibrate } from "lucide-react";
 
@@ -29,7 +30,7 @@ export default function SettingsPage() {
         {isConnected ? (
           <p className="font-mono text-sm text-slate-300">{address ? shortenAddress(address) : ""}</p>
         ) : (
-          <ConnectButton />
+          <WalletEntry><ConnectButton /></WalletEntry>
         )}
       </div>
 

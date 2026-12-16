@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Menu, X, House } from "lucide-react";
 
@@ -28,14 +29,28 @@ export function Navbar() {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
   const { t, locale } = useTranslation();
-  const closeMenu = () => drawer.current?.close();
+  const closeMenu = () => {
+    const el = drawer.current;
+    if (!el?.hasAttribute("open")) return;
+    if (typeof el.close === "function") el.close();
+    else {
+      el.removeAttribute("open");
+      setOpen(false);
+    }
+  };
+  const openMenu = () => {
+    const el = drawer.current;
+    if (!el || el.hasAttribute("open")) return;
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
+    setOpen(true);
+  };
 
   React.useEffect(() => { closeMenu(); }, [pathname]);
   React.useEffect(() => {
-    const wide = window.matchMedia("(min-width: 981px)");
-    const onResize = () => { if (wide.matches) closeMenu(); };
-    wide.addEventListener("change", onResize);
-    return () => wide.removeEventListener("change", onResize);
+    const onResize = () => { if (window.innerWidth >= 981) closeMenu(); };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   return (
@@ -44,7 +59,7 @@ export function Navbar() {
         <div className="scn-brand-group">
           <button type="button" className="scn-menu-open" aria-label={t("nav.toggleNavigation")}
             aria-expanded={open} aria-controls="scn-app-mobile-navigation"
-            onClick={() => { drawer.current?.showModal(); setOpen(true); }}><Menu size={21}/></button>
+            onClick={openMenu}><Menu size={21}/></button>
           <Wordmark />
         </div>
         <Link href="/" className="scn-home"><House size={16}/>{t("nav.backToLanding")}</Link>
@@ -53,11 +68,11 @@ export function Navbar() {
           <ThemeToggle />
           <NotificationBell />
           <div className="scn-app-nav-wallet">
-            <ConnectButton
+            <WalletEntry><ConnectButton
               showBalance={false}
               chainStatus={{ smallScreen: "none", largeScreen: "icon" }}
               accountStatus={{ smallScreen: "avatar", largeScreen: "full" }}
-            />
+            /></WalletEntry>
           </div>
         </div>
       </div>

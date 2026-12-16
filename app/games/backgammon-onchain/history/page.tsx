@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useAccount } from "wagmi";
 import { formatEther, formatUnits } from "viem";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 import { apiFetch, type GameHistoryEntry } from "@/lib/onchainBackgammon/api";
@@ -53,7 +54,7 @@ export default function HistoryPage() {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center gap-4 px-6 py-24 text-center">
         <p className="text-slate-300">Connect a wallet to see your game history.</p>
-        <ConnectButton />
+        <WalletEntry><ConnectButton /></WalletEntry>
       </div>
     );
   }

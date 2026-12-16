@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useAccount } from "wagmi";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { toast } from "sonner";
 
@@ -48,7 +49,7 @@ export default function MaintenancePage() {
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg space-y-6">
         <div className="flex justify-center">
-          <ConnectButton showBalance={false} chainStatus="icon" accountStatus="address" />
+          <WalletEntry><ConnectButton showBalance={false} chainStatus="icon" accountStatus="address" /></WalletEntry>
         </div>
 
         <div className="text-center">

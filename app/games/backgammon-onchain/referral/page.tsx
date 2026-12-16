@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 import { useAuth } from "@/lib/onchainBackgammon/auth";
@@ -60,7 +61,7 @@ export default function ReferralPage() {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center gap-4 px-6 py-24 text-center">
         <p className="text-slate-300">Connect a wallet to use referrals.</p>
-        <ConnectButton />
+        <WalletEntry><ConnectButton /></WalletEntry>
       </div>
     );
   }

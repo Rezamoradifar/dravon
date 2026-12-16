@@ -33,7 +33,7 @@ smoke(){
   local body path
   body=$(get_page "$1" / 2>/dev/null) || return 1
   [[ "$body" == *'href="/dashboard"'* ]] || return 1
-  if [[ "$2" == new ]];then
+  if [[ "$2" != old ]];then
     [[ "$body" == *'class="noir"'* && "$body" == *'id="in-action"'* ]] || return 1
     [[ "$body" == *'id="products"'* && "$body" != *'>Factory<'* ]] || return 1
     for path in /sdx /products/vpn /products/giftcards /products/prompt-guide /games /learn;do
@@ -47,14 +47,17 @@ smoke(){
     [[ "$body" != *'scn-black'* ]] || return 1
   fi
   local routes=(/dashboard /sdx)
-  if [[ "$2" == new ]];then routes+=(/user /history /genealogy /register /charge /products /products/vpn /products/giftcards /products/prompt-guide /learn /games);fi
+  if [[ "$2" != old ]];then routes+=(/user /history /genealogy /register /charge /products /products/vpn /products/giftcards /products/prompt-guide /learn /games);fi
   for path in "${routes[@]}";do
     body=$(get_page "$1" "$path" 2>/dev/null) || return 1
     [[ "$body" == *'<html'* ]] || return 1
-    if [[ "$2" == new && ( "$path" == /dashboard || "$path" == /user ) ]];then
+    if [[ "$2" != old && ( "$path" == /dashboard || "$path" == /user ) ]];then
       [[ "$body" == *'scn-black'* && "$body" == *'scn-dashboard-hero'* ]] || return 1
     fi
-    if [[ "$2" == new && "$path" == /dashboard ]];then
+    if [[ "$2" == new && "$path" == /user ]];then
+      [[ "$body" == *'scn-startup-help'* && "$body" == *'id="wallet-search"'* ]] || return 1
+    fi
+    if [[ "$2" != old && "$path" == /dashboard ]];then
       [[ "${body,,}" != *">factory<"* ]] || return 1
     fi
   done
@@ -151,7 +154,8 @@ if [[ "$action" == rollback ]];then
   [[ "$before" == "$root/releases/black."* && -f "$before/.black-previous" && ! -L "$before/.black-previous" ]] || fail 'Current release is not a Black deployment.'
   target=$(realpath -e "$(cat "$before/.black-previous")")
   [[ "$target" == "$root/releases/"* && -f "$target/.next/BUILD_ID" && "$target" != "$before" ]] || fail 'Invalid rollback target.'
-  oldtype=new; newtype=old
+  oldtype=prior; newtype=old
+  if [[ -f "$target/app/panel-black.css" ]];then newtype=prior;fi
 else
   oldtype=old;newtype=new
   (cd "$repo" && sha256sum -c scripts/black.sha256) || fail 'The checkout is incomplete or has changed.'
@@ -159,9 +163,12 @@ else
   [[ -L "$before/data" && -L "$before/.env.local" && -d "$before/data" && -f "$before/.env.local" ]] || fail 'Data or settings are not shared across releases. Inspect layout first.'
   [[ ! -L "$before/components/dashboard" ]] || fail 'Dashboard directory must be local.'
   if [[ -f "$before/app/panel-black.css" ]] && grep -Fq 'scn-black' "$before/components/layout/app-shell.tsx";then
-    smoke 3000 new "$before" || fail 'The existing Black panel needs review.'
-    log 'Black panel is already active. No changes made.'
-    exit 0
+    oldtype=prior
+    if [[ -f "$before/lib/wallet-browser.ts" ]] && grep -q 'scn-startup-help' "$before/app/layout.tsx";then
+      smoke 3000 new "$before" || fail 'The existing browser update needs review.'
+      log 'The wallet browser update is already active. No changes made.'
+      exit 0
+    fi
   fi
   if [[ -e "$before/public/scn-noir-v2" || -L "$before/public/scn-noir-v2" ]];then
     [[ -d "$before/public/scn-noir-v2" && ! -L "$before/public/scn-noir-v2" ]] || fail 'Unexpected existing asset path.'
@@ -175,7 +182,7 @@ else
   done
   [[ ! -L "$before/app" && ! -L "$before/components" && ! -L "$before/app/page.tsx" && ! -L "$before/components/landing" && ! -L "$before/public" ]] || fail 'Release source directories must be local.'
   check_source "$before" check
-  smoke 3000 old || fail 'The current home and network pages did not pass the checks.'
+  smoke 3000 "$oldtype" "$before" || fail 'The current home and network pages did not pass the checks.'
   need=$(du -sk --exclude=.next "$before"|cut -f1)
   have=$(df -Pk "$root/releases"|awk 'NR==2{print $4}')
   ((have>need+1572864)) || fail 'Insufficient space for an isolated release and build.'

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAccount, useBalance, useChainId, useChains } from "wagmi";
+import { WalletEntry } from "@/components/shared/native-wallet";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Wallet2 } from "lucide-react";
 
@@ -28,7 +29,7 @@ export function WalletInfoCard() {
         {!isConnected || !address ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">{t("walletCard.connectPrompt")}</p>
-            <ConnectButton />
+            <WalletEntry><ConnectButton /></WalletEntry>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-3">

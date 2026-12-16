@@ -69,86 +69,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${vazirmatn.variable} font-sans antialiased`}>
-        {/*
-          Some wallet in-app browsers (e.g. SafePal) crash before React ever
-          finishes hydrating, so app/error.tsx and app/global-error.tsx never
-          get a chance to mount - the user just sees Next's generic, detail-free
-          crash banner. This vanilla-JS listener runs before hydration and
-          renders the real error text as plain DOM, independent of React, so the
-          actual failure is finally visible instead of a dead end.
-        */}
-        <Script id="crash-diagnostic" strategy="beforeInteractive">
+        {/* A failing optional wallet service must never cover the rendered page.
+            Retry a missing bundle once per tab, only during initial startup. */}
+        <Script id="scn-startup" strategy="beforeInteractive">
           {`
             (function () {
-              var RELOAD_KEY = '__chunk_reload_attempted';
-
-              function isChunkLoadError(message) {
-                // Webpack's ChunkLoadError sets error.name to "ChunkLoadError" but
-                // can leave error.message empty (confirmed in production) - check
-                // the combined name+message+stack text, not just one field.
-                return /loading chunk [\\w.-]+ failed|chunkloaderror/i.test(String(message || ''));
-              }
-
-              // A stale tab still holding an old build's HTML will reference a
-              // _next/static chunk hash that a newer deploy has since deleted -
-              // that 404s as "Loading chunk X failed". A single reload fetches
-              // the current HTML (see next.config.mjs's no-cache header) with
-              // correct hashes, which fixes it silently without ever showing an
-              // error. Guarded by sessionStorage so a genuinely broken deploy
-              // still falls through to the visible overlay instead of looping.
-              function tryAutoRecover(message) {
-                if (!isChunkLoadError(message)) return false;
+              function recover(event) {
                 try {
-                  if (sessionStorage.getItem(RELOAD_KEY)) return false;
-                  sessionStorage.setItem(RELOAD_KEY, '1');
-                } catch (e) {
-                  return false;
-                }
-                location.reload();
-                return true;
+                  if (document.documentElement.hasAttribute('data-scn-ready')) return;
+                  var err = event.error || event.reason || event;
+                  var detail = [err.name, err.message, typeof err === 'string' ? err : ''].join(' ');
+                  if (!/chunkloaderror|loading chunk [a-z0-9._-]+ failed/i.test(detail)) return;
+                  var key = 'round-dashboard:chunk-reload-attempted';
+                  if (sessionStorage.getItem(key)) return;
+                  sessionStorage.setItem(key, '1');
+                  location.reload();
+                } catch { /* Continue with the server-rendered page. */ }
               }
-
-              function showError(message) {
-                try {
-                  if (tryAutoRecover(message)) return;
-                  // Once the app has hydrated, an uncaught error is no longer
-                  // "the page never rendered" - it's some unrelated async
-                  // hiccup (a WalletConnect relay reconnect, a flaky RPC call)
-                  // that the working UI can shrug off. Blocking the whole
-                  // screen for that is worse than the error itself. Only the
-                  // pre-hydration case (this script's actual purpose) still
-                  // gets the overlay; real post-hydration render errors are
-                  // already handled by app/error.tsx and app/global-error.tsx.
-                  if (window.__appHydrated) return;
-                  if (document.getElementById('__crash_overlay')) return;
-                  var el = document.createElement('div');
-                  el.id = '__crash_overlay';
-                  el.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0b0f1a;color:#e5e7eb;padding:20px;font-family:system-ui,sans-serif;overflow:auto;direction:ltr;text-align:left;';
-                  var safe = String(message || 'unknown error').replace(/[<>&]/g, function (c) {
-                    return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
-                  });
-                  el.innerHTML =
-                    '<h2 style="margin:0 0 12px;font-size:16px;">Real client error (debug overlay)</h2>' +
-                    '<pre style="white-space:pre-wrap;word-break:break-word;background:#111827;padding:12px;border-radius:8px;font-size:12px;">' +
-                    safe +
-                    '</pre>' +
-                    '<button onclick="location.reload()" style="margin-top:12px;padding:8px 16px;border-radius:8px;background:#6366f1;color:white;border:none;">Reload</button>';
-                  (document.body || document.documentElement).appendChild(el);
-                } catch (e) {}
-              }
-              window.addEventListener('error', function (e) {
-                var err = e.error;
-                var detail = err ? [err.name, err.message, err.stack].filter(Boolean).join(' | ') : e.message;
-                showError(detail);
-              });
-              window.addEventListener('unhandledrejection', function (e) {
-                var r = e.reason;
-                var detail = r ? [r.name, r.message, r.stack].filter(Boolean).join(' | ') : String(r);
-                showError(detail);
-              });
+              window.addEventListener('error', recover);
+              window.addEventListener('unhandledrejection', recover);
             })();
           `}
         </Script>
+        {!MAINTENANCE_MODE && (
+          <aside className="scn-startup-help" role="status">
+            <span>Still loading? <a href="/user">Open my dashboard</a></span>
+            <span lang="fa" dir="rtl">اگر صفحه کامل باز نشد، <a href="/user">داشبورد من را دوباره باز کنید</a>.</span>
+          </aside>
+        )}
         <RegisterServiceWorker />
         <Providers>
           <FloatingLights />
