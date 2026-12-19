@@ -17,6 +17,8 @@ bash scripts/install-black.sh apply EXPECTED_HOST APP_ROOT
 
 The check validates the host, release layout, shared environment and data links, PM2 process, available storage, file checksums and supported source files. It leaves the running site in place. If the check reports an unrecognized file, compare the installed source against this release before proceeding.
 
+If the installation has a customized `StatCard`, the installer keeps the local component for the general dashboard and stages the verified digital card separately for the round and account views. It stops before activation if the separate filename is already in use by different code. The message `Keeping the installed StatCard` confirms this compatibility mode.
+
 Apply repeats those checks and stages a copy of the active version. It supports the original V8 and Aurora layouts and the earlier Black landing page. It keeps the installed wallet connector, dependencies, contract addresses, data and transaction handlers. It builds the staged site and verifies local routes and artwork before it switches the current symlink and reloads the website. It checks the active site again on port 3000. No wallet signature is required.
 
 ## Restore the previous version

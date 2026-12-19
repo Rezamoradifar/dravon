@@ -80,10 +80,74 @@ digital = {
     "lib/growth.ts": [],
 }
 optional = {"app/panel-black.css", "components/dashboard/panel-intro.tsx", "components/landing/BlackLanding.tsx"}
+card_source = "components/shared/stat-card.tsx"
+isolated_card = "components/shared/scn-digital-stat-card.tsx"
+growth_views = {
+    "components/dashboard/round-overview-cards.tsx",
+    "components/user/user-dashboard-cards.tsx",
+}
 
 
 def stop(name):
     raise SystemExit(f"Unrecognized panel source at {name}. No activation.")
+
+
+def local_file(base, name):
+    path = base / name
+    if path.is_symlink() or path.resolve() != path or not path.parent.is_dir():
+        stop(name)
+    if path.exists() and not path.is_file():
+        stop(name)
+    return path
+
+
+def use_isolated_card(base):
+    # A previous in-place theme update can leave Aurora styling and V8 hint
+    # wrapping in the same component. Do not overwrite locally edited cards.
+    path = local_file(base, card_source)
+    if not path.is_file():
+        stop(card_source)
+    current = path.read_bytes()
+    if current == (repo / card_source).read_bytes() or hashlib.sha256(current).hexdigest() in digital[card_source]:
+        return False
+    # The existing general dashboard must still have its own StatCard.
+    if not re.search(rb"\bexport\s+(?:function|const)\s+StatCard\b", current):
+        stop(card_source)
+    for suffix in (".ts", ".js", ".jsx", ""):
+        conflict = (base / isolated_card).with_suffix(suffix)
+        if conflict.is_symlink() or conflict.exists():
+            stop(str(conflict.relative_to(base)))
+    return True
+
+
+def digital_updates(base, updates):
+    isolated = use_isolated_card(base)
+    if isolated:
+        print("Keeping the installed StatCard. Using a separate card for round and account gains.")
+    for name, fingerprints in digital.items():
+        data = (repo / name).read_bytes()
+        if isolated and name == card_source:
+            # Only the checksum-verified release component goes into this new
+            # module. Never replace a different file already at that location.
+            name, fingerprints = isolated_card, ()
+        elif isolated and name in growth_views:
+            old = b'from "@/components/shared/stat-card"'
+            if data.count(old) != 1:
+                stop(name)
+            # A staged retry may have the original verified view already.
+            fingerprints = (*fingerprints, hashlib.sha256(data).hexdigest())
+            data = data.replace(old, b'from "@/components/shared/scn-digital-stat-card"')
+        path = local_file(base, name)
+        if path.exists():
+            current = path.read_bytes()
+            if current == data:
+                continue
+            digest = hashlib.sha256(current).hexdigest()
+            if digest not in fingerprints:
+                stop(f"{name} (SHA-256 {digest})")
+        elif fingerprints and name not in optional:
+            stop(name)
+        updates[path] = data
 
 
 def transform(name, src):
@@ -210,22 +274,7 @@ def plan(base):
         result = transform(name, src)
         if result != src:
             updates[path] = result.encode()
-    for name, fingerprints in digital.items():
-        path = base / name
-        if path.is_symlink() or path.resolve() != path or not path.parent.is_dir():
-            stop(name)
-        data = (repo / name).read_bytes()
-        if path.exists():
-            if not path.is_file():
-                stop(name)
-            current = path.read_bytes()
-            if current == data:
-                continue
-            if hashlib.sha256(current).hexdigest() not in fingerprints:
-                stop(name)
-        elif fingerprints and name not in optional:
-            stop(name)
-        updates[path] = data
+    digital_updates(base, updates)
     return updates
 
 
