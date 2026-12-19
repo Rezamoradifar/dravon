@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/shared/animated-number";
 import { useNativePrice } from "@/hooks/useNativePrice";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
+import { trend24h } from "@/lib/growth";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/language-context";
 
@@ -17,7 +18,10 @@ export function PriceTicker() {
   const { gasPriceGwei, isHealthy, blockNumber, hasConnectionError } = useNetworkStatus();
   const { t } = useTranslation();
 
-  const isUp = (change24h ?? 0) >= 0;
+  const trend = trend24h(change24h);
+  const isUp = trend === "up";
+  const isDown = trend === "down";
+  const stroke = isUp ? "var(--scn-up)" : isDown ? "hsl(var(--destructive))" : "var(--scn-sub)";
   const sparklineData = sparkline?.map((p, i) => ({ i, p })) ?? [];
 
   return (
@@ -36,12 +40,12 @@ export function PriceTicker() {
             <Skeleton className="mt-2 h-7 w-24" />
           ) : (
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-xl font-semibold">
+              <span className="scn-number text-xl font-semibold" dir="ltr" data-up={isUp}>
                 <AnimatedNumber value={price} decimals={2} prefix="$" />
               </span>
-              {change24h !== undefined && (
-                <Badge variant={isUp ? "success" : "destructive"} className="gap-1">
-                  {isUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+              {trend && change24h !== undefined && (
+                <Badge dir="ltr" variant={isDown ? "destructive" : "secondary"} data-up={isUp} className="scn-market gap-1">
+                  {isUp ? <ArrowUpRight className="h-3 w-3" /> : isDown ? <ArrowDownRight className="h-3 w-3" /> : null}
                   {Math.abs(change24h).toFixed(2)}%
                 </Badge>
               )}
@@ -62,12 +66,12 @@ export function PriceTicker() {
                   <linearGradient id="sparklineFill" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
-                      stopColor={isUp ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)"}
+                      stopColor={stroke}
                       stopOpacity={0.4}
                     />
                     <stop
                       offset="100%"
-                      stopColor={isUp ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)"}
+                      stopColor={stroke}
                       stopOpacity={0}
                     />
                   </linearGradient>
@@ -75,7 +79,7 @@ export function PriceTicker() {
                 <Area
                   type="monotone"
                   dataKey="p"
-                  stroke={isUp ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)"}
+                  stroke={stroke}
                   fill="url(#sparklineFill)"
                   strokeWidth={1.5}
                 />
@@ -89,7 +93,7 @@ export function PriceTicker() {
           {gasPriceGwei !== undefined ? `${gasPriceGwei.toFixed(1)} Gwei` : <Skeleton className="h-4 w-16" />}
         </div>
 
-        <div className="ml-auto flex items-center gap-1.5 text-sm">
+        <div className="scn-block ml-auto flex items-center gap-1.5 text-sm">
           <span
             className={cn(
               "h-2 w-2 rounded-full",

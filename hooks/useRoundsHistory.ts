@@ -3,6 +3,7 @@
 import { useReadContracts } from "wagmi";
 import type { Address } from "viem";
 
+import { metric, validWindow } from "@/lib/growth";
 import { roundWindowAbi } from "@/contracts/roundWindowAbi";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { CHAIN_ID } from "@/contracts/addresses";
@@ -41,7 +42,7 @@ export function useRoundsHistory(maxRounds = 8) {
   const points: RoundHistoryPoint[] = (data ?? [])
     .map((entry, i) => {
       if (!entry.result) return null;
-      const [, userCount, pointValue, roundPoints, roundEnteredUSD, allEnteredUSD] = entry.result as unknown as readonly [
+      const [address, userCount, pointValue, roundPoints, roundEnteredUSD, allEnteredUSD] = entry.result as unknown as readonly [
         Address,
         bigint,
         string,
@@ -50,13 +51,17 @@ export function useRoundsHistory(maxRounds = 8) {
         string,
         string,
       ];
+      const unit = metric(pointValue);
+      const volume = metric(roundEnteredUSD);
+      const total = metric(allEnteredUSD);
+      if (!validWindow(address) || unit === undefined || volume === undefined || total === undefined) return null;
       return {
         roundsAgo: roundsAgoList[i],
         userCount: Number(userCount),
-        pointValue: Number(pointValue) || 0,
+        pointValue: unit,
         roundPoints: Number(roundPoints),
-        roundEnteredUSD: Number(roundEnteredUSD) || 0,
-        allEnteredUSD: Number(allEnteredUSD) || 0,
+        roundEnteredUSD: volume,
+        allEnteredUSD: total,
       };
     })
     .filter((p): p is RoundHistoryPoint => p !== null)

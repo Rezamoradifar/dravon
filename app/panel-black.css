@@ -298,3 +298,78 @@ body:has(.scn-nav-drawer[open]){overflow:hidden}
 .scn-startup-help a{text-decoration:underline;color:inherit}
 html[data-scn-ready] .scn-startup-help{display:none}
 @keyframes scn-wait{to{visibility:visible}}
+
+/* Local display faces. Keep the existing body fonts for paragraphs and forms. */
+@font-face{font-family:Oxanium;src:url("/scn-digital-v1/oxanium.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/scn-digital-v1/noto-kufi.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+.noir,.scn-black{
+  --scn-digits:Oxanium,"Noto Kufi Arabic",var(--font-vazirmatn,Tahoma),sans-serif;
+  --scn-up:#45ec9a;--scn-up-bg:rgba(38,221,133,.10);--scn-up-line:rgba(69,236,154,.25);
+}
+.light .scn-black{--scn-up:#00663e;--scn-up-bg:#e1f8ed;--scn-up-line:#a4dbc1}
+.scn-black,.scn-black[dir=rtl]{--scn-display:var(--scn-digits);--scn-chart-3:#9aa2c7}
+.light .scn-black{--scn-chart-3:#4f5689}
+.scn-black[dir=rtl]{font-family:var(--font-vazirmatn,Tahoma),sans-serif}
+.scn-black :is(h1,h2,h3,.scn-wordmark,.scn-quick-title,.scn-panel-kicker,.scn-hero-eyebrow),
+.noir.noir :is(h1,h2,h3,.n-brand,.n-chain,.n-tabs button span){
+  font-family:var(--scn-digits);font-weight:700
+}
+.scn-black[dir=ltr] :is(.scn-dashboard-hero h1,.scn-panel-heading h2,h1.text-gradient),
+.noir.noir[dir=ltr] :is(h1,h2,h3){letter-spacing:-.043em;font-weight:650}
+.noir.noir[dir=rtl] :is(h1,h2,h3){letter-spacing:0;line-height:1.6}
+.scn-black[dir=rtl] .scn-dashboard-hero h1{line-height:1.65}
+.scn-black :is(.scn-stat-value,.scn-number,.scn-block,.scn-market,.recharts-text,.tabular-nums,dd.font-mono,.text-lg.font-bold),
+.noir .scn-number,.scn-delta{font-family:var(--scn-digits);font-variant-numeric:tabular-nums;letter-spacing:-.018em}
+.scn-black .scn-stat-value{font-size:clamp(20px,1.8vw,28px);line-height:1.35}
+.scn-black[dir=rtl] .scn-stat-value{text-align:right}
+.scn-black .scn-stat-value:dir(rtl){line-height:1.75;letter-spacing:0;font-size:18px}
+.scn-black .scn-stat-card{scroll-margin-block-start:80px}
+.scn-black .scn-stat-value .font-mono{font:500 14px/1.6 ui-monospace,monospace;letter-spacing:normal}
+.scn-black .scn-stat-value .scn-stat-rest{color:var(--scn-txt)}
+.scn-black .scn-stat-label{letter-spacing:.045em}
+.scn-black .scn-hero-mini-metrics .scn-number{gap:4px;flex-wrap:wrap}
+.scn-black .scn-stat-card[data-up=true] .scn-stat-value,
+.scn-black .scn-pulse-stat[data-up=true] :is(.scn-number,svg),
+.scn-black .scn-number[data-up=true],.noir .scn-number[data-up=true]{color:var(--scn-up)}
+.scn-black .scn-stat-card[data-up=true] .scn-stat-icon,
+.scn-black .scn-market[data-up=true],.scn-change .scn-delta{
+  color:var(--scn-up);background:var(--scn-up-bg);border:1px solid var(--scn-up-line)
+}
+.scn-change{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 7px;vertical-align:middle;line-height:1.35;position:relative}
+.scn-delta{display:inline-flex;align-items:center;justify-content:center;gap:2px;border-radius:6px;padding:3px 6px;font-size:13px;font-weight:650}
+.scn-change .scn-baseline{color:var(--scn-sub);font-size:12px;letter-spacing:0}
+.scn-stat-card .scn-change,.scn-pulse-stat .scn-change{margin-top:9px}
+.scn-number .scn-delta{padding:0;background:none;border:0}
+.scn-number .scn-delta svg{width:1.2em;height:1.2em}
+.scn-pulse-stat{padding:clamp(12px,2.1vw,30px);container-type:inline-size}
+.scn-pulse-stat .scn-number{font-size:clamp(20px,5.25vw,48px);font-size:clamp(17px,17cqi,48px);line-height:1.3;overflow-wrap:anywhere}
+.scn-pulse-stat .scn-change{justify-content:center}
+.scn-black[dir=rtl] .scn-pulse-stat p{letter-spacing:0;line-height:1.75}
+.scn-black .scn-stat-card[data-up=true],.scn-pulse-stat[data-up=true]{border-color:var(--scn-up-line)}
+.noir .n-metrics{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding:26px 0;
+  background:linear-gradient(180deg,#ffffff06,transparent)
+}
+.noir .n-metrics>div{text-align:center;min-width:0;padding:0 6px}
+.noir .n-metrics>div+div{border-inline-start:1px solid var(--line)}
+.noir .n-metrics dt{font-size:clamp(12px,1.15vw,15px);color:var(--copy);line-height:1.7}
+.noir .n-metrics dd{margin:4px 0 0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;font-size:clamp(24px,2.4vw,36px);font-weight:600;line-height:1.2}
+.noir .n-metrics bdi{overflow-wrap:anywhere}
+@media(max-width:600px){
+  .noir .n-metrics{padding:17px 0;grid-template-columns:1fr 1.28fr 1fr}
+  .noir .n-metrics dt{font-size:clamp(10px,2.8vw,13px)}
+  .noir .n-metrics dd{font-size:clamp(16px,4.55vw,24px);gap:2px}
+  .scn-number .scn-delta svg{width:13px;height:13px}
+  .scn-black .scn-stat-value{font-size:22px}
+  .scn-black .scn-pulse-stat p{letter-spacing:.035em}
+}
+/* Leave the last reading clear of the floating help control on narrow screens. */
+body:has(.noir) .fixed.bottom-5.end-5>button.rounded-full{
+  background:#171717;color:#fafafa;border:1px solid #444;box-shadow:0 6px 18px #0005
+}
+@media(max-width:1100px){
+  body:has(.noir) .fixed.bottom-5.end-5{inset-inline-end:10px}
+  body:has(.noir) .fixed.bottom-5.end-5>button.rounded-full{width:44px;height:44px}
+  .noir .n-metrics{padding-inline-end:max(0px,calc(58px - var(--gutter)))}
+  .noir .n-metrics>div{padding-inline:3px}
+}

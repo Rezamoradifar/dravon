@@ -47,6 +47,13 @@ smoke(){
     [[ "$body" != *'scn-black'* ]] || return 1
   fi
   local routes=(/dashboard /sdx)
+  if [[ "$2" == new ]];then
+    [[ "$body" == *'class="n-metrics n-wrap"'* ]] || return 1
+    for path in oxanium noto-kufi;do
+      get_page "$1" "/scn-digital-v1/$path.woff2" 2>/dev/null | cmp -s - "${3:-$target}/public/scn-digital-v1/$path.woff2" || return 1
+    done
+    routes+=(/pulse /statistics)
+  fi
   if [[ "$2" != old ]];then routes+=(/user /history /genealogy /register /charge /products /products/vpn /products/giftcards /products/prompt-guide /learn /games);fi
   for path in "${routes[@]}";do
     body=$(get_page "$1" "$path" 2>/dev/null) || return 1
@@ -164,22 +171,24 @@ else
   [[ ! -L "$before/components/dashboard" ]] || fail 'Dashboard directory must be local.'
   if [[ -f "$before/app/panel-black.css" ]] && grep -Fq 'scn-black' "$before/components/layout/app-shell.tsx";then
     oldtype=prior
-    if [[ -f "$before/lib/wallet-browser.ts" ]] && grep -q 'scn-startup-help' "$before/app/layout.tsx";then
-      smoke 3000 new "$before" || fail 'The existing browser update needs review.'
-      log 'The wallet browser update is already active. No changes made.'
+    if [[ -f "$before/lib/growth.ts" && -f "$before/public/scn-digital-v1/oxanium.woff2" ]] && grep -q 'NetworkMetrics' "$before/components/landing/BlackLanding.tsx";then
+      smoke 3000 new "$before" || fail 'The existing digital update needs review.'
+      log 'The digital update is already active. No changes made.'
       exit 0
     fi
   fi
-  if [[ -e "$before/public/scn-noir-v2" || -L "$before/public/scn-noir-v2" ]];then
-    [[ -d "$before/public/scn-noir-v2" && ! -L "$before/public/scn-noir-v2" ]] || fail 'Unexpected existing asset path.'
-    for asset in "$before/public/scn-noir-v2"/*;do
-      [[ -f "$asset" && ! -L "$asset" ]] && cmp -s "$asset" "$repo/public/scn-noir-v2/${asset##*/}" || fail 'Existing landing assets differ.'
-    done
-  fi
-  for rel in app/black.css components/landing/BlackLanding.tsx;do
-    [[ ! -L "$before/$rel" ]] || fail "Unexpected link at $rel"
-    if [[ -e "$before/$rel" ]];then cmp -s "$before/$rel" "$repo/$rel" || fail "Existing Black file differs: $rel";fi
+  for subdir in scn-noir-v2 scn-digital-v1;do
+    if [[ -e "$before/public/$subdir" || -L "$before/public/$subdir" ]];then
+      [[ -d "$before/public/$subdir" && ! -L "$before/public/$subdir" ]] || fail 'Unexpected existing asset path.'
+      for asset in "$before/public/$subdir"/*;do
+        [[ -f "$asset" && ! -L "$asset" ]] && cmp -s "$asset" "$repo/public/$subdir/${asset##*/}" || fail 'Existing site assets differ.'
+      done
+    fi
   done
+  [[ ! -L "$before/app/black.css" ]] || fail 'Unexpected link at app/black.css'
+  if [[ -e "$before/app/black.css" ]];then
+    cmp -s "$before/app/black.css" "$repo/app/black.css" || fail 'Existing Black CSS differs.'
+  fi
   [[ ! -L "$before/app" && ! -L "$before/components" && ! -L "$before/app/page.tsx" && ! -L "$before/components/landing" && ! -L "$before/public" ]] || fail 'Release source directories must be local.'
   check_source "$before" check
   smoke 3000 "$oldtype" "$before" || fail 'The current home and network pages did not pass the checks.'
@@ -198,7 +207,10 @@ else
   check_source "$target" stage
   install -m 0644 "$repo/app/page.tsx" "$target/app/page.tsx"
   install -m 0644 "$repo/app/black.css" "$target/app/black.css"
-  install -m 0644 "$repo/components/landing/BlackLanding.tsx" "$target/components/landing/BlackLanding.tsx"
+  mkdir -p "$target/public/scn-digital-v1"
+  for f in oxanium.woff2 noto-kufi.woff2 Oxanium-OFL.txt Kufi-OFL.txt;do
+    install -m 0644 "$repo/public/scn-digital-v1/$f" "$target/public/scn-digital-v1/$f"
+  done
   mkdir -p "$target/public/scn-noir-v2"
   for f in wallet.webp halo.webp vpn.webp guide.webp sdx.webp gift.webp play.webp learn.webp network.webp pulse.webp display.woff2 OFL.txt;do
     install -m 0644 "$repo/public/scn-noir-v2/$f" "$target/public/scn-noir-v2/$f"

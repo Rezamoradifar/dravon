@@ -12,6 +12,7 @@ import {
   Legend,
 } from "recharts";
 
+import { GrowthDot } from "@/components/shared/growth-dot";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoundsHistory } from "@/hooks/useRoundsHistory";
@@ -19,10 +20,11 @@ import { useTranslation } from "@/contexts/language-context";
 
 export function NetworkGrowthChart() {
   const { points, isLoading } = useRoundsHistory(8);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const data = points.map((p) => ({
-    name: p.roundsAgo === 0 ? "Current" : `-${p.roundsAgo}`,
+    offset: p.roundsAgo,
+    name: p.roundsAgo === 0 ? (locale === "fa" ? "فعلی" : "Current") : `-${p.roundsAgo}`,
     users: p.userCount,
     volume: p.roundEnteredUSD,
     pointValue: p.pointValue,
@@ -66,6 +68,7 @@ export function NetworkGrowthChart() {
                 yAxisId="left"
                 type="monotone"
                 dataKey="users"
+                dot={<GrowthDot rows={data} field="users" />}
                 name={t("networkGrowth.usersLegend")}
                 stroke="var(--scn-chart-1, #aaaaaa)"
                 fill="url(#usersFill)"
@@ -75,19 +78,19 @@ export function NetworkGrowthChart() {
                 yAxisId="right"
                 type="monotone"
                 dataKey="volume"
+                dot={<GrowthDot rows={data} field="volume" />}
                 name={t("networkGrowth.volumeLegend")}
                 stroke="var(--scn-chart-2, #82828a)"
                 strokeWidth={2}
-                dot={false}
               />
               <Line
                 yAxisId="pointValue"
                 type="monotone"
                 dataKey="pointValue"
+                dot={<GrowthDot rows={data} field="pointValue" />}
                 name={t("networkGrowth.pointValueLegend")}
                 stroke="var(--scn-chart-3, #249370)"
                 strokeWidth={2}
-                dot={false}
               />
             </ComposedChart>
           </ResponsiveContainer>

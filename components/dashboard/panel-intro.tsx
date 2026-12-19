@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 
 import { useTranslation } from "@/contexts/language-context";
-import { useMainBulkInfo } from "@/hooks/useMainBulkInfo";
+import { useRoundComparison } from "@/hooks/useRoundComparison";
+import { GrowthMark } from "@/components/shared/growth-mark";
 
 type Variant = "overview" | "account";
 
@@ -37,7 +38,7 @@ const ACCOUNT_ACTIONS: Action[] = [
 export function PanelHero({ variant = "overview" }: { variant?: Variant }) {
   const { locale } = useTranslation();
   const { isConnected } = useAccount();
-  const { info } = useMainBulkInfo(0);
+  const { info, gains } = useRoundComparison();
   const fa = locale === "fa";
   const userCount = info ? info.userCount.toLocaleString(fa ? "fa-IR" : "en-US") : "—";
   const stage = info && info.stage >= 1 && info.stage <= 4 ? String(info.stage) : "—";
@@ -74,8 +75,8 @@ export function PanelHero({ variant = "overview" }: { variant?: Variant }) {
       <dl className="scn-hero-mini-metrics">
         <div><dt>{l("Wallet status", "وضعیت کیف پول")}</dt>
           <dd><i data-connected={isConnected}/>{isConnected ? l("Connected", "متصل") : l("Not connected", "قطع")}</dd></div>
-        <div><dt>{l("Round users", "کاربران دوره")}</dt><dd>{userCount}</dd></div>
-        <div><dt>{l("Round stage", "مرحلهٔ دوره")}</dt><dd>{stage}</dd></div>
+        <div><dt>{l("Round users", "کاربران دوره")}</dt><dd className="scn-number" data-up={!!gains.users}><bdi>{userCount}</bdi><GrowthMark gain={gains.users} compact /></dd></div>
+        <div><dt>{l("Round stage", "مرحلهٔ دوره")}</dt><dd className="scn-number">{stage}</dd></div>
       </dl>
     </section>
   );

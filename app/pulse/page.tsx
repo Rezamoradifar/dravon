@@ -6,7 +6,8 @@ import { formatUnits } from "viem";
 
 import { PulseStat } from "@/components/pulse/pulse-stat";
 import { Button } from "@/components/ui/button";
-import { useMainBulkInfo } from "@/hooks/useMainBulkInfo";
+import { useRoundComparison } from "@/hooks/useRoundComparison";
+import { metric } from "@/lib/growth";
 import { useStageInfo } from "@/hooks/useStageInfo";
 import { useWeeklyWindowInfo } from "@/hooks/useWeeklyWindowInfo";
 import { useTranslation } from "@/contexts/language-context";
@@ -19,14 +20,8 @@ const STAGE_COLOR: Record<number, string> = {
   4: "text-destructive border-destructive/40 bg-destructive/10",
 };
 
-function toNumber(value?: string): number {
-  if (!value) return 0;
-  const n = Number(value);
-  return Number.isNaN(n) ? 0 : n;
-}
-
 export default function NetworkPulsePage() {
-  const { info } = useMainBulkInfo(0);
+  const { info, gains } = useRoundComparison();
   const { info: stage } = useStageInfo();
   const { week } = useWeeklyWindowInfo();
   const { t } = useTranslation();
@@ -108,42 +103,47 @@ export default function NetworkPulsePage() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <PulseStat
           label={t("pulsePage.totalVolume")}
-          value={toNumber(info?.allEnteredUSD)}
+          value={metric(info?.allEnteredUSD)}
           prefix="$"
           icon={Landmark}
+          gain={gains.total}
           accent="primary"
         />
         <PulseStat
           label={t("pulsePage.roundVolume")}
-          value={toNumber(info?.roundEnteredUSD)}
+          value={metric(info?.roundEnteredUSD)}
           prefix="$"
           icon={TrendingUp}
+          gain={gains.volume}
           accent="accent-2"
         />
         <PulseStat
           label={t("pulsePage.activeUsers")}
-          value={Number(info?.userCount ?? 0n)}
+          value={metric(info?.userCount)}
           icon={Users}
+          gain={gains.users}
           accent="primary"
         />
         <PulseStat
           label={t("pulsePage.roundPoints")}
-          value={Number(info?.roundPoints ?? 0n)}
+          value={metric(info?.roundPoints)}
           icon={Gem}
+          gain={gains.points}
           accent="accent-2"
         />
         <PulseStat
           label={t("pulsePage.weeklyPool")}
-          value={week?.pool !== undefined ? Number(formatUnits(week.pool, 18)) : 0}
+          value={week?.pool !== undefined ? Number(formatUnits(week.pool, 18)) : undefined}
           prefix="$"
           icon={Coins}
           accent="primary"
         />
         <PulseStat
           label={t("pulsePage.pointValue")}
-          value={toNumber(info?.pointValue)}
+          value={metric(info?.pointValue)}
           prefix="$"
           icon={ShieldCheck}
+          gain={gains.unit}
           accent="accent-2"
         />
       </div>

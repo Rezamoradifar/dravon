@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {Menu,X,Globe2,Wallet,Layers3,FileCode2,Network,Radio,Plus,LayoutDashboard,LayoutGrid,BookOpen,ShoppingBag,Gamepad2,Shield,GraduationCap,Coins,ChevronDown,ChevronUp,ExternalLink} from "lucide-react";
 import {useLanguage} from "@/contexts/language-context";
-import {useMainBulkInfo} from "@/hooks/useMainBulkInfo";
+import {NetworkMetrics} from "@/components/landing/network-metrics";
 
 function Brand(){
  return <a className="n-brand" dir="ltr" href="#top" aria-label="Smart Contract Platform">
@@ -37,8 +37,6 @@ export function BlackLanding(){
   const {locale,setLocale}=useLanguage();
   const fa=locale==="fa";
   const l=(en:string,ir:string)=>fa?ir:en;
-  const {info}=useMainBulkInfo(0);
-  const count=info?.userCount?.toLocaleString(fa?"fa-IR":"en-US");
   const [menu,setMenu]=useState(false);
   const [step,setStep]=useState(0);
   const [filter,setFilter]=useState(0);
@@ -113,6 +111,7 @@ export function BlackLanding(){
       </div>
       <Sculpture/>
      </section>
+     <NetworkMetrics/>
      <section id="products" className="n-wrap n-section">
       <div className="n-heading"><h2>{l("Products","محصولات")}</h2>
        <div className="n-filters" role="group" aria-label={l("Availability","وضعیت عرضه")}>{[l("All","همه"),l("Available","فعال"),l("Coming soon","به‌زودی")].map((t,i)=><button type="button" aria-pressed={i===filter} aria-controls="n-list" key={t} onClick={()=>setFilter(i)}>{t}</button>)}</div>
@@ -127,7 +126,7 @@ export function BlackLanding(){
       <div className="n-center"><Link prefetch={false} href="/products" className="n-btn"><LayoutGrid/>{l("Full product directory","فهرست کامل محصولات")}</Link></div>
      </section>
      <section className="n-wrap n-section" id="network">
-      <div className="n-heading"><h2>{l("Network tools","ابزارهای شبکه")}</h2>{count&&<span className="n-count">{count} {l("registered members","عضو ثبت‌شده")}</span>}</div>
+      <div className="n-heading"><h2>{l("Network tools","ابزارهای شبکه")}</h2></div>
       <div className="n-tools">{tools.map(({art,name,text,links})=><article key={art}><div className="n-plate"><Shot id={art}/></div>
        <h3>{name}</h3><p>{text}</p><div className="n-links">{links.map(([href,t])=><Link key={href} prefetch={false} href={href}>{t}</Link>)}</div>
       </article>)}</div>

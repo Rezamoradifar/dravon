@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   ResponsiveContainer,
+  Cell,
   BarChart,
   Bar,
   AreaChart,
@@ -14,6 +15,8 @@ import {
   Legend,
 } from "recharts";
 
+import { GrowthDot } from "@/components/shared/growth-dot";
+import { metric, rise } from "@/lib/growth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UserRoundInfo } from "@/types/contract";
 import { useTranslation } from "@/contexts/language-context";
@@ -30,10 +33,10 @@ function buildRows(info: UserRoundInfo) {
   return info.points.map((point, i) => ({
     round: `R${i + 1}`,
     points: Number(point),
-    directIncome: Number(info.dirEarn[i] ?? 0),
-    binaryIncome: Number(info.binaryEarn[i] ?? 0),
-    directFlash: Number(info.dirFlash[i] ?? 0),
-    binaryFlash: Number(info.binaryFlash[i] ?? 0),
+    directIncome: metric(info.dirEarn[i]),
+    binaryIncome: metric(info.binaryEarn[i]),
+    directFlash: metric(info.dirFlash[i]),
+    binaryFlash: metric(info.binaryFlash[i]),
   }));
 }
 
@@ -64,7 +67,9 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
               <XAxis dataKey="round" tick={AXIS_STYLE} />
               <YAxis tick={AXIS_STYLE} />
               <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="points" fill="url(#pointsFill)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="points" fill="url(#pointsFill)" radius={[4, 4, 0, 0]}>
+                {rows.map((row, i) => <Cell key={row.round} fill={rise(row.points, rows[i - 1]?.points) ? "var(--scn-up)" : "url(#pointsFill)"} />)}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -90,6 +95,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
               <Area
                 type="monotone"
                 dataKey="directIncome"
+                dot={<GrowthDot rows={rows} field="directIncome" />}
                 stroke="var(--scn-chart-3, #249370)"
                 fill="url(#directIncomeFill)"
                 strokeWidth={2}
@@ -119,6 +125,7 @@ export function RoundHistoryCharts({ info }: { info: UserRoundInfo }) {
               <Area
                 type="monotone"
                 dataKey="binaryIncome"
+                dot={<GrowthDot rows={rows} field="binaryIncome" />}
                 stroke="var(--scn-chart-2, #82828a)"
                 fill="url(#binaryIncomeFill)"
                 strokeWidth={2}

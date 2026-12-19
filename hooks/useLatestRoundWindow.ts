@@ -28,7 +28,12 @@ function writeCachedWindow(address: Address) {
 }
 
 export function useLatestRoundWindow() {
-  const [cached, setCached] = React.useState<Address | undefined>(() => readCachedWindow());
+  // The server does not have localStorage. Match its first render and restore
+  // the fallback after hydration so returning visitors keep the dashboard DOM.
+  const [cached, setCached] = React.useState<Address | undefined>();
+  React.useEffect(() => {
+    setCached(readCachedWindow());
+  }, []);
 
   const { data, isLoading, isError, refetch } = useReadContract({
     address: FACTORY_ADDRESS,

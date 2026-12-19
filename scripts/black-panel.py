@@ -19,17 +19,67 @@ known["components/layout/navbar.tsx"].extend([
     "ceb1b6d9f517673e9ca63c9de3cd04ca981cbe44aa89c19d15ad5a9502e1e0c3",
     "1a44f89ed1f23ce32352524e96cc4ddc81f8ec245a225d1ee8a5225f08371d0c",
 ])
-charts = {
-    "hsl(244 75% 59%)": "var(--scn-chart-1, #aaaaaa)",
-    "hsl(38 92% 50%)": "var(--scn-chart-2, #82828a)",
-    "hsl(142 71% 45%)": "var(--scn-chart-3, #249370)",
-    "hsl(0 84% 60%)": "var(--scn-chart-4, #ce545d)",
+
+
+# Only replace the supported Black and V8 dashboard sources. Include the
+# three chart and card variants used by the earlier Aurora panel.
+digital = {
+    "app/panel-black.css": [
+        "7ecbbd5defe1ce887ff0a5ffffeeed1eb24fc91805d8feacd912bd8cc5532724",
+        "d1d816594df172aa022d6bd80e50c96b2a7778bf9c164f0a0be8527900a155cc",
+    ],
+    "app/pulse/page.tsx": [
+        "8ce751a4bfe460c1894c0adef6fa6db8e3744144c348edf950b1bd549d588ca6",
+    ],
+    "components/charts/round-history-charts.tsx": [
+        "5e58b66a9bfb463e04576e3cec98fa6d00856891c317c8eef40aea82adfaa58f",
+        "966ed56218b0c551284f627ab958aebf5e051acacc27f76e49fc43f8d85271c7",
+    ],
+    "components/dashboard/network-growth-chart.tsx": [
+        "032b30a90b7539f501d2b1ecd8d1520ed1b2d277705845474fb30396765889f8",
+        "04e3b7fa00ddaf9e915201fa1b933a1683f33afa0b2a7d124ee167467e757f7a",
+        "a44a38c178500104347512a43c0f64544dc4b7cbec9e5e0f40409a6233089a95",
+    ],
+    "components/dashboard/panel-intro.tsx": [
+        "f104366efae069cc70d38f321e7a924ea741525df2594d9e8a35edbdd40503ed",
+    ],
+    "components/dashboard/round-overview-cards.tsx": [
+        "a31ebd38196d9a5ee3289cec54ce515bf3365492a8d37c9b0bcd99fefcfab821",
+    ],
+    "components/genealogy/referral-growth-chart.tsx": [
+        "5b5461fcbd0fff06226ed2b9f93d1a0be384f75260bfe1629a655b8352ef6774",
+        "a103aa3bfdfc9dd52684ee81ac1265d3c95bf03e6fb3bb5f19bf7d9c2eb6ab07",
+    ],
+    "components/landing/BlackLanding.tsx": [
+        "a270799f42c7aac9f7546b2301fbdc13fae62a8b7817abbd39b1c01ea77643b3",
+    ],
+    "components/landing/network-metrics.tsx": [],
+    "components/pulse/pulse-stat.tsx": [
+        "083d94b0c822c05b715d7ec01f059936413ac3993d6c02bd110a5ad186a4a2c9",
+    ],
+    "components/shared/growth-dot.tsx": [],
+    "components/shared/growth-mark.tsx": [],
+    "components/shared/price-ticker.tsx": [
+        "154a382b08d6ebe739d7d924e33a78a878f069d454301e79bcd3295ba86f5aac",
+    ],
+    "components/shared/stat-card.tsx": [
+        "69987ec98d3bd21aec8b7574ae03659207f576fb188585e0d9795d7ffb572c3c",
+        "a1c59f6ccee9a94754fe6181425c8990cf220257bb1a5d50333dcf1690154ed2",
+    ],
+    "components/user/user-dashboard-cards.tsx": [
+        "cc612aa7473b9ac6cf4b0fb00dd349a0faf5ecc5f912090af8fd4c84178c9fae",
+    ],
+    "hooks/useLatestRoundWindow.ts": [
+        "311e99f0df35b8d54da9ac03d3fcea0e611f2f89d98d2c755785fd177eb04cd1",
+    ],
+    "hooks/useRoundComparison.ts": [],
+    "hooks/useRoundsHistory.ts": [
+        "2515d638918dd5104732e606fc806e454bc94e682abab9ce817ebb402dcb8c46",
+        "72a0dca216035e053134ebfe932efa4048c52303c695b2c3988483f07ad46734",
+    ],
+    "lib/growth.ts": [],
 }
-chart_files = [
-    "components/charts/round-history-charts.tsx",
-    "components/dashboard/network-growth-chart.tsx",
-    "components/genealogy/referral-growth-chart.tsx",
-]
+optional = {"app/panel-black.css", "components/dashboard/panel-intro.tsx", "components/landing/BlackLanding.tsx"}
 
 
 def stop(name):
@@ -74,10 +124,6 @@ def transform(name, src):
         if signature(s) != "f578f00d51e72cbad2848a4c75c5c914b55bb675ea8b25f00dffb800613c438b" and s != out:
             stop(name)
         return out
-    if name in chart_files:
-        for old, new in charts.items():
-            src = src.replace(old, new)
-        return src
     if name in ('app/dashboard/page.tsx','app/user/page.tsx') and 'aurora-dashboard-intro' in src:
         # Keep additional widgets and business logic on existing workspace pages.
         return src.replace('aurora-dashboard-intro', 'panel-intro').replace('AuroraDashboardHero','PanelHero').replace('AuroraQuickActions','PanelShortcuts')
@@ -155,7 +201,7 @@ def browser_updates(base, updates):
 def plan(base):
     updates = {}
     browser_updates(base, updates)
-    paths = ['app/layout.tsx', 'app/providers.tsx', *chart_files, *known]
+    paths = ['app/layout.tsx', 'app/providers.tsx', *known]
     for name in paths:
         path = base / name
         if not path.is_file() or path.resolve() != path:
@@ -164,13 +210,20 @@ def plan(base):
         result = transform(name, src)
         if result != src:
             updates[path] = result.encode()
-    for name in ('app/panel-black.css', 'components/dashboard/panel-intro.tsx'):
+    for name, fingerprints in digital.items():
         path = base / name
-        data = (repo / name).read_bytes()
-        if path.is_symlink() or path.resolve() != path:
+        if path.is_symlink() or path.resolve() != path or not path.parent.is_dir():
             stop(name)
-        previous_css = name == "app/panel-black.css" and path.is_file() and signature(path.read_text()) == "6c2dcbcdbe7f906319c9a50c0ae8343cc13de0d88392b9e1a0baaaa7ff9c31f0"
-        if path.exists() and path.read_bytes() != data and not previous_css:
+        data = (repo / name).read_bytes()
+        if path.exists():
+            if not path.is_file():
+                stop(name)
+            current = path.read_bytes()
+            if current == data:
+                continue
+            if hashlib.sha256(current).hexdigest() not in fingerprints:
+                stop(name)
+        elif fingerprints and name not in optional:
             stop(name)
         updates[path] = data
     return updates

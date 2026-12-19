@@ -5,12 +5,19 @@ import { Users, Gem, Coins, TrendingUp, Landmark, Zap, Layers, ShieldCheck } fro
 import { StatCard } from "@/components/shared/stat-card";
 import { StatGridSkeleton } from "@/components/shared/stat-grid-skeleton";
 import { AddressPill } from "@/components/shared/address-pill";
-import { useMainBulkInfo } from "@/hooks/useMainBulkInfo";
-import { formatContractNumericString } from "@/lib/format";
+import { useRoundComparison } from "@/hooks/useRoundComparison";
+import { metric } from "@/lib/growth";
 import { useTranslation } from "@/contexts/language-context";
 
+function amount(value: string) {
+  const dollars = metric(value);
+  if (dollars === undefined) return "—";
+  const decimals = Math.min(3, value.split(".")[1]?.length ?? 0);
+  return "$" + dollars.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: 3 });
+}
+
 export function RoundOverviewCards({ roundsAgo = 0 }: { roundsAgo?: number }) {
-  const { info, isLoading, isError } = useMainBulkInfo(roundsAgo);
+  const { info, isLoading, isError, gains } = useRoundComparison(roundsAgo);
   const { t } = useTranslation();
 
   if (isLoading) return <StatGridSkeleton count={8} />;
@@ -30,31 +37,31 @@ export function RoundOverviewCards({ roundsAgo = 0 }: { roundsAgo?: number }) {
         value={<AddressPill address={info.roundWindow} />}
         hint={t("roundOverview.roundWindowHint")}
       />
-      <StatCard index={1} label={t("roundOverview.users")} icon={Users} value={info.userCount.toLocaleString("en-US")} />
-      <StatCard index={2} label={t("roundOverview.roundPoints")} icon={Gem} value={info.roundPoints.toLocaleString("en-US")} />
+      <StatCard index={1} label={t("roundOverview.users")} icon={Users} gain={gains.users} value={info.userCount.toLocaleString("en-US")} />
+      <StatCard index={2} label={t("roundOverview.roundPoints")} icon={Gem} gain={gains.points} value={info.roundPoints.toLocaleString("en-US")} />
       <StatCard
         index={3}
         label={t("roundOverview.pointValue")}
-        icon={Coins}
-        value={formatContractNumericString(info.pointValue)}
+        icon={Coins} gain={gains.unit}
+        value={amount(info.pointValue)}
       />
       <StatCard
         index={4}
         label={t("roundOverview.roundEnteredUSD")}
-        icon={TrendingUp}
-        value={formatContractNumericString(info.roundEnteredUSD)}
+        icon={TrendingUp} gain={gains.volume}
+        value={amount(info.roundEnteredUSD)}
       />
       <StatCard
         index={5}
         label={t("roundOverview.totalEnteredUSD")}
-        icon={Landmark}
-        value={formatContractNumericString(info.allEnteredUSD)}
+        icon={Landmark} gain={gains.total}
+        value={amount(info.allEnteredUSD)}
       />
       <StatCard
         index={6}
         label={t("roundOverview.nextBinaryPay")}
         icon={Zap}
-        value={formatContractNumericString(info.nextBinaryPay)}
+        value={info.nextBinaryPay || "—"}
       />
       <StatCard
         index={7}

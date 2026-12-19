@@ -3,30 +3,34 @@
 import type { LucideIcon } from "lucide-react";
 
 import { useCountUp } from "@/hooks/useCountUp";
+import type { Rise } from "@/lib/growth";
+import { GrowthMark } from "@/components/shared/growth-mark";
 import { cn } from "@/lib/utils";
 
 export function PulseStat({
   label,
   value,
+  gain,
   prefix = "",
   suffix = "",
   icon: Icon,
   accent = "primary",
 }: {
   label: string;
-  value: number;
+  value?: number;
+  gain?: Rise;
   prefix?: string;
   suffix?: string;
   icon: LucideIcon;
   accent?: "primary" | "accent-2";
 }) {
-  const animated = useCountUp(value);
+  const animated = useCountUp(value ?? 0);
   const display = Number.isInteger(value)
     ? Math.round(animated).toLocaleString("en-US")
-    : animated.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+    : animated.toLocaleString("en-US", { maximumFractionDigits: 3, minimumFractionDigits: 2 });
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/40 p-6 text-center backdrop-blur-sm">
+    <div data-up={!!gain} className="scn-pulse-stat relative overflow-hidden rounded-2xl border border-border/60 bg-card/40 p-6 text-center backdrop-blur-sm">
       <div
         className={cn(
           "pointer-events-none absolute inset-0 opacity-[0.15] blur-2xl",
@@ -39,17 +43,16 @@ export function PulseStat({
           accent === "primary" ? "text-primary" : "text-[hsl(var(--accent-2))]",
         )}
       />
-      <div
+      <div dir="ltr"
         className={cn(
-          "relative font-mono text-4xl font-bold tabular-nums tracking-tight md:text-5xl",
+          "scn-number relative text-4xl font-bold tabular-nums tracking-tight md:text-5xl",
           accent === "primary" ? "text-primary" : "text-[hsl(var(--accent-2))]",
         )}
       >
-        {prefix}
-        {display}
-        {suffix}
+        {value === undefined ? "—" : <>{prefix}{display}{suffix}</>}
       </div>
       <p className="relative mt-2 text-xs uppercase tracking-widest text-muted-foreground">{label}</p>
+      <GrowthMark gain={gain} />
     </div>
   );
 }
